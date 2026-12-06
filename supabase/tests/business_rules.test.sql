@@ -17,6 +17,13 @@ end $$;
 
 -- 1. Primeiro acesso: só o e-mail autorizado e confirmado vira proprietário
 update private.bootstrap set owner_email = 'dono@teste.local' where id = 1;
+-- Hook de cadastro: antes de existir proprietário, só o e-mail autorizado pode ser criado
+do $$ begin
+  assert public.hook_before_user_created('{"user":{"email":" Dono@Teste.LOCAL "}}') = '{}'::jsonb, 'hook recusou o e-mail autorizado';
+  assert public.hook_before_user_created('{"user":{"email":"outro@teste.local"}}') ? 'error', 'hook aceitou e-mail não autorizado';
+  assert public.hook_before_user_created('{"user":{"email":""}}') ? 'error', 'hook aceitou e-mail vazio';
+  assert public.hook_before_user_created('{"user":{"phone":"5513999990000"}}') ? 'error', 'hook aceitou cadastro sem e-mail';
+end $$;
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'outro@teste.local');
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000b1', 'Dono@Teste.local');
 do $$ begin
@@ -332,6 +339,18 @@ do $$ begin
   perform pg_temp.expect_error($q$update public.products set quantity = quantity + 1$q$, 'só muda por movimentação');
   perform pg_temp.expect_error($q$delete from public.financial_categories where system_key = 'venda_produtos'$q$, 'não pode ser removida');
 end $$;
+
+-- 13. Depois do primeiro acesso, o hook recusa qualquer cadastro (inclusive o e-mail autorizado)
+do $$ begin
+  assert public.hook_before_user_created('{"user":{"email":"dono@teste.local"}}') ? 'error', 'hook aceitou cadastro após existir proprietário';
+  assert (public.hook_before_user_created('{"user":{"email":"x@y.z"}}') -> 'error' ->> 'http_code')::int = 403;
+end $$;
+set local role anon;
+select pg_temp.expect_error($q$select public.hook_before_user_created('{}')$q$, 'permission denied');
+reset role;
+set local role authenticated;
+select pg_temp.expect_error($q$select public.hook_before_user_created('{}')$q$, 'permission denied');
+reset role;
 
 select 'TODOS OS TESTES PASSARAM' as resultado;
 rollback;

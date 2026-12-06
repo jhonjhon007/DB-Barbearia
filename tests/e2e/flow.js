@@ -3,7 +3,7 @@ const { chromium } = require('playwright')
 const { execSync } = require('child_process')
 const path = require('path')
 const fs = require('fs')
-const BASE = process.env.BASE || 'http://localhost:3200'
+const BASE = process.env.BASE || 'http://localhost:3000'
 const OUT = path.join(__dirname, '.out')
 fs.mkdirSync(OUT, { recursive: true })
 const sql = (q) => execSync(`PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -tA -c "${q.replace(/"/g, '\\"')}"`).toString().trim()

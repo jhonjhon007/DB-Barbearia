@@ -8,10 +8,24 @@ npx supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supa
 tests/e2e/reset-local.sh
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<PUBLISHABLE_KEY de `npx supabase status`> \
-NEXT_PUBLIC_SITE_URL=http://localhost:3200 npx next dev -p 3200
-node tests/e2e/flow.js          # 32 verificações: auth, configuração, reserva, pagamento, estoque, financeiro, caixa, relatórios
-STATE=tests/e2e/.out/owner.json BASE=http://localhost:3200 PAGES="/,/admin,/admin/financeiro" node tests/e2e/responsive.js
+NEXT_PUBLIC_SITE_URL=http://localhost:3000 npx next dev -p 3000
+BASE=http://localhost:3000 node tests/e2e/flow.js          # 32 verificações: auth, configuração, reserva, pagamento, estoque, financeiro, caixa, relatórios
+STATE=tests/e2e/.out/owner.json BASE=http://localhost:3000 PAGES="/,/admin,/admin/financeiro" node tests/e2e/responsive.js
 ```
 
 `responsive.js` testa 360, 390, 430, 768, 1024 e 1440 px. `flow.js` precisa de um banco recém-criado (`reset-local.sh`).
 Testes SQL das regras de negócio: `supabase/tests/business_rules.test.sql` (rodam numa transação e desfazem tudo).
+
+## Autenticação real (e-mails no Mailpit)
+
+Use a porta 3000: o Site URL local (`supabase/config.jsonc`) é `http://localhost:3000` e os links dos e-mails apontam para ele.
+
+```bash
+npx supabase db reset --local
+PGPASSWORD=postgres psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c "update private.bootstrap set owner_email='dono@exemplo.test'"
+BASE=http://localhost:3000 PUBLISHABLE_KEY=<PUBLISHABLE_KEY local> node tests/e2e/auth.js   # 22 verificações
+```
+
+Cobre: cadastro direto na API recusado (hook), resposta neutra para e-mail não autorizado, link de primeiro acesso
+aberto em outro navegador, política de senha, logout, recuperação de senha e link de uso único.
+Procedimento de produção: `docs/AUTH-PRODUCAO.md`.

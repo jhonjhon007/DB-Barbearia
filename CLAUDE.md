@@ -25,6 +25,9 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
 - RLS em todas as tabelas. Visitante lê só conteúdo ativo/publicado e agenda via RPC.
 - Somente o proprietário (profiles.role = 'owner') acessa o painel. Sem cadastro público de administradores.
 - Primeiro acesso: o e-mail autorizado em `private.bootstrap` recebe o papel ao confirmar o código enviado por e-mail.
+- Hook de Auth `Before User Created` (`public.hook_before_user_created`): só o e-mail autorizado vira usuário, e só
+  antes de existir proprietário. Configuração de Auth versionada em `supabase/config.jsonc`; modelos de e-mail pt-BR
+  em `supabase/templates/` (token_hash → `/auth/callback`). Procedimento de produção: `docs/AUTH-PRODUCAO.md`.
 - Nunca commitar segredos. O front usa apenas a chave publishable. Chave service_role não é usada.
 
 ## Conteúdo
@@ -40,6 +43,8 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
 
 ## Convenções de UI
 - Avisos de Server Actions: `useToastAction` (o toast não depende do componente seguir montado).
+- Formulários com `action` devem usar `SubmitButton`: ele devolve os valores enviados aos campos (o React 19 limpa o
+  formulário ao fim de toda action, inclusive em erro). Senha e arquivo não são devolvidos.
 - Componentes que recebem ícones de páginas do servidor não podem estar em arquivo "use client" (ex.: `EmptyState` em `status.tsx`).
 - Itens de grid/flex com texto truncado ou tabela: `min-w-0` / `minmax(0,1fr)` para não estourar no celular.
 

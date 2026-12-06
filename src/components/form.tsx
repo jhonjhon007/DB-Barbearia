@@ -15,13 +15,52 @@ export function SubmitButton({
   className,
   ...props
 }: React.ComponentProps<typeof Button> & { pendingText?: string }) {
-  const { pending } = useFormStatus()
+  const { pending, data } = useFormStatus()
+  const ref = React.useRef<HTMLButtonElement>(null)
+  const sent = React.useRef<FormData | null>(null)
+  // O React 19 limpa o formulário ao fim de toda action — inclusive quando o servidor devolve erro,
+  // o que apagava o que a pessoa digitou. Devolvemos os valores enviados (exceto senha e arquivo).
+  React.useLayoutEffect(() => {
+    if (pending) {
+      if (data) sent.current = data
+    } else if (sent.current) {
+      restoreFormValues(ref.current?.form ?? null, sent.current)
+      sent.current = null
+    }
+  }, [pending, data])
   return (
-    <Button type="submit" disabled={pending || props.disabled} className={className} {...props}>
+    <Button ref={ref} type="submit" disabled={pending || props.disabled} className={className} {...props}>
       {pending && <Loader2 className="animate-spin" />}
       {pending ? pendingText : children}
     </Button>
   )
+}
+
+const SKIP_RESTORE = new Set(["password", "file", "submit", "button", "reset", "image"])
+
+function restoreFormValues(form: HTMLFormElement | null, values: FormData) {
+  if (!form || !form.isConnected) return
+  const seen = new Map<string, number>()
+  for (const el of Array.from(form.elements)) {
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) continue
+    if (!el.name || el.disabled) continue
+    const all = values.getAll(el.name).filter((v): v is string => typeof v === "string")
+    if (el instanceof HTMLInputElement) {
+      if (SKIP_RESTORE.has(el.type)) continue
+      if (el.type === "checkbox" || el.type === "radio") {
+        el.checked = all.includes(el.value)
+        continue
+      }
+    }
+    if (el instanceof HTMLSelectElement && el.multiple) {
+      for (const opt of Array.from(el.options)) opt.selected = all.includes(opt.value)
+      continue
+    }
+    // Campos repetidos com o mesmo nome recebem os valores na ordem em que foram enviados.
+    const i = seen.get(el.name) ?? 0
+    seen.set(el.name, i + 1)
+    if (all[i] !== undefined) el.value = all[i]
+  }
 }
 
 export function Field({
