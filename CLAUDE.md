@@ -29,5 +29,17 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
 - Nunca inventar serviços, preços, horários, depoimentos ou dados financeiros: as listas começam vazias.
 - Identidade: preto e dourado (#08090B, #17191D, #C6A15B, #E5C989, #F4F4F2, #A1A1AA); Space Grotesk + Inter.
 
+## Testes
+- SQL: `supabase/tests/business_rules.test.sql` (transação com rollback).
+- Ponta a ponta e responsividade: `tests/e2e/` contra a pilha Supabase LOCAL (`npx supabase start`); ver o README da pasta.
+  Nunca criar usuários de teste no projeto de produção: o gatilho de primeiro acesso só concede o papel se ainda
+  não existir proprietário.
+- Antes de commitar: `npx tsc --noEmit`, `npx eslint src --max-warnings=0`, `npm run build`.
+
+## Convenções de UI
+- Avisos de Server Actions: `useToastAction` (o toast não depende do componente seguir montado).
+- Componentes que recebem ícones de páginas do servidor não podem estar em arquivo "use client" (ex.: `EmptyState` em `status.tsx`).
+- Itens de grid/flex com texto truncado ou tabela: `min-w-0` / `minmax(0,1fr)` para não estourar no celular.
+
 ## Fluxo de trabalho
 - `main` = produção. Trabalhar em branch e só publicar em produção com aprovação do proprietário.

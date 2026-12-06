@@ -1,16 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { useActionState } from "react"
 import { ExternalLink, Image as ImageIcon, MessageSquareQuote, Pencil, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Field, SubmitButton, useActionFeedback } from "@/components/form"
-import { ConfirmAction, EmptyState, FormDialog } from "@/components/admin/ui"
-import { Panel, Pill } from "@/components/admin/status"
+import { Field, SubmitButton, useActionFeedback, useToastAction } from "@/components/form"
+import { ConfirmAction, FormDialog } from "@/components/admin/ui"
+import { EmptyState, Panel, Pill } from "@/components/admin/status"
 import { ImageUpload } from "@/components/admin/image-upload"
-import { initialState } from "@/lib/action"
 import { formatPhone } from "@/lib/format"
 import { publicMediaUrl } from "@/lib/supabase/env"
 import type { Tables } from "@/lib/database.types"
@@ -50,7 +48,7 @@ function useReloadPreview() {
 
 export function SettingsForm({ s }: { s: Tables<"barbershop_settings"> }) {
   const reload = useReloadPreview()
-  const [state, action] = useActionState(saveSiteSettings, initialState)
+  const [state, action] = useToastAction(saveSiteSettings)
   useActionFeedback(state, reload)
   const e = state.fieldErrors ?? {}
   return (

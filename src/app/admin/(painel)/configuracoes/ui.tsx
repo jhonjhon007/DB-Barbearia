@@ -1,20 +1,18 @@
 "use client"
 
-import { useActionState } from "react"
 import { CreditCard, Pencil, Plus, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Field, SubmitButton, useActionFeedback } from "@/components/form"
-import { EmptyState, FormDialog } from "@/components/admin/ui"
-import { Pill } from "@/components/admin/status"
+import { Field, SubmitButton, useActionFeedback, useToastAction } from "@/components/form"
+import { FormDialog } from "@/components/admin/ui"
+import { EmptyState, Pill } from "@/components/admin/status"
 import { ImageUpload } from "@/components/admin/image-upload"
-import { initialState } from "@/lib/action"
 import type { Tables } from "@/lib/database.types"
 import { saveAccount, saveBookingPrefs, savePaymentMethod, saveProfessional } from "./actions"
 
 export function BookingPrefsForm({ s }: { s: Tables<"barbershop_settings"> }) {
-  const [state, action] = useActionState(saveBookingPrefs, initialState)
+  const [state, action] = useToastAction(saveBookingPrefs)
   useActionFeedback(state)
   const e = state.fieldErrors ?? {}
   return (
@@ -148,7 +146,7 @@ export function PaymentMethodsPanel({ items }: { items: Tables<"payment_methods"
 }
 
 export function AccountForm({ fullName, email }: { fullName: string | null; email: string | null }) {
-  const [state, action] = useActionState(saveAccount, initialState)
+  const [state, action] = useToastAction(saveAccount)
   useActionFeedback(state)
   return (
     <form action={action} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">

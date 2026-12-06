@@ -35,7 +35,7 @@ export default async function RelatoriosPage({ searchParams }: PageProps<"/admin
   const supabase = await createClient()
   const [sum, monthly] = await Promise.all([supabase.rpc("report_summary", { p_from: de, p_to: ate }), supabase.rpc("report_monthly", { p_months: 12 })])
   const s = (sum.data ?? {}) as Partial<Summary>
-  const months = (monthly.data ?? []).map((m) => ({ label: fmt(localToISO(m.month, "12:00"), "MMM/yy"), a: Number(m.received_cents), b: Number(m.expenses_cents), completed: Number(m.completed) }))
+  const months = (monthly.data ?? []).map((m) => ({ label: fmt(localToISO(m.month, "12:00"), "MMM"), title: fmt(localToISO(m.month, "12:00"), "MMMM 'de' yyyy"), a: Number(m.received_cents), b: Number(m.expenses_cents), completed: Number(m.completed) }))
   const ticket = s.paid_services ? Math.round((s.service_revenue_cents ?? 0) / s.paid_services) : 0
   const presets = [
     { label: "Este mês", de: monthStart, ate: today },
@@ -88,7 +88,7 @@ export default async function RelatoriosPage({ searchParams }: PageProps<"/admin
           <div className="mt-2 overflow-x-auto">
             <table className="w-full min-w-[420px] tabular-nums">
               <thead className="text-xs text-muted-foreground"><tr><th className="py-1.5 text-left font-medium">Mês</th><th className="text-right font-medium">Receitas</th><th className="text-right font-medium">Despesas</th><th className="text-right font-medium">Saldo</th><th className="text-right font-medium">Atendimentos</th></tr></thead>
-              <tbody>{months.map((m) => <tr key={m.label} className="border-t border-border"><td className="py-1.5 capitalize">{m.label}</td><td className="text-right">{money(m.a)}</td><td className="text-right">{money(m.b)}</td><td className="text-right">{money(m.a - m.b)}</td><td className="text-right">{m.completed}</td></tr>)}</tbody>
+              <tbody>{months.map((m) => <tr key={m.title} className="border-t border-border"><td className="py-1.5 capitalize">{m.title}</td><td className="text-right">{money(m.a)}</td><td className="text-right">{money(m.b)}</td><td className="text-right">{money(m.a - m.b)}</td><td className="text-right">{m.completed}</td></tr>)}</tbody>
             </table>
           </div>
         </details>

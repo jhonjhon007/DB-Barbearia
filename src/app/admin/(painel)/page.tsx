@@ -4,8 +4,7 @@ import { AlertTriangle, ArrowRight, CalendarCheck, CalendarPlus, Lock, PackageMi
 import { PageHeader } from "@/components/admin/shell"
 import { AppointmentCard, NewAppointmentDialog } from "@/components/admin/appointments"
 import { BookingToggle } from "@/components/admin/booking-toggle"
-import { Panel, Pill, Stat } from "@/components/admin/status"
-import { EmptyState } from "@/components/admin/ui"
+import { EmptyState, Panel, Pill, Stat } from "@/components/admin/status"
 import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/server"
 import { getOwner } from "@/lib/auth"
@@ -66,7 +65,7 @@ export default async function DashboardPage() {
         <Stat label="Saldo do mês" value={money((s.received_cents ?? 0) - (s.expenses_paid_cents ?? 0))} tone={(s.received_cents ?? 0) - (s.expenses_paid_cents ?? 0) < 0 ? "danger" : "success"} hint={`despesas pagas ${money(s.expenses_paid_cents)}`} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid content-start gap-6">
           <Panel title="Agenda de hoje" actions={<Button asChild variant="ghost" size="sm"><Link href={`/admin/agenda?data=${today}`}>Abrir agenda <ArrowRight /></Link></Button>}>
             {list.length === 0 ? (

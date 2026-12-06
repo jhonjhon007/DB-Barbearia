@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
-import type { ActionState } from "@/lib/action"
+import { initialState, type ActionState } from "@/lib/action"
 
 export function SubmitButton({
   children,
@@ -60,6 +60,27 @@ export function Field({
 }
 
 /** Mostra toast a cada resultado de Server Action e chama onSuccess. */
+/**
+ * useActionState com aviso (toast) disparado no retorno da Server Action.
+ * O aviso não depende do componente continuar montado: quando a ação muda a lista
+ * (ex.: excluir a linha que contém o botão), a revalidação desmonta o componente
+ * antes de qualquer efeito rodar, e o proprietário ficaria sem confirmação.
+ */
+export function useToastAction(action: (state: ActionState, fd: FormData) => Promise<ActionState>) {
+  const wrapped = React.useCallback(
+    async (prev: ActionState, fd: FormData) => {
+      const r = await action(prev, fd)
+      if (r.ok) {
+        if (r.message) toast.success(r.message)
+      } else if (r.message) toast.error(r.message)
+      return r
+    },
+    [action],
+  )
+  return React.useActionState(wrapped, initialState)
+}
+
+/** Executa onSuccess uma vez por resposta bem-sucedida (ex.: fechar o diálogo). */
 export function useActionFeedback(state: ActionState, onSuccess?: () => void) {
   const last = React.useRef<number | undefined>(undefined)
   const cb = React.useRef(onSuccess)
@@ -69,12 +90,7 @@ export function useActionFeedback(state: ActionState, onSuccess?: () => void) {
   React.useEffect(() => {
     if (!state.ts || state.ts === last.current) return
     last.current = state.ts
-    if (state.ok) {
-      if (state.message) toast.success(state.message)
-      cb.current?.()
-    } else if (state.message) {
-      toast.error(state.message)
-    }
+    if (state.ok) cb.current?.()
   }, [state])
 }
 

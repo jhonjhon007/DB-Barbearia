@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
+import { EmptyState } from "@/components/admin/status"
 import { ClipboardList } from "lucide-react"
 import { PageHeader } from "@/components/admin/shell"
 import { AppointmentCard, NewAppointmentDialog } from "@/components/admin/appointments"
-import { EmptyState } from "@/components/admin/ui"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
@@ -47,7 +47,7 @@ export default async function AgendamentosPage({ searchParams }: PageProps<"/adm
   return (
     <>
       <PageHeader title="Agendamentos" description="Lista com filtros por período, status e cliente." actions={<NewAppointmentDialog services={opts.services} />} />
-      <form className="mb-5 grid gap-3 rounded-xl border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.5fr_auto] lg:items-end">
+      <form className="mb-5 grid gap-3 rounded-xl border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_1fr_1fr_1.5fr_auto] lg:items-end">
         <label className="grid gap-1 text-xs text-muted-foreground">De<Input type="date" name="de" defaultValue={de} /></label>
         <label className="grid gap-1 text-xs text-muted-foreground">Até<Input type="date" name="ate" defaultValue={ate} /></label>
         <label className="grid gap-1 text-xs text-muted-foreground">Status

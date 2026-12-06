@@ -1,15 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { useActionState } from "react"
 import { CalendarOff, Coffee, Lock, Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
-import { Field, SubmitButton, useActionFeedback } from "@/components/form"
-import { ConfirmAction, EmptyState, FormDialog } from "@/components/admin/ui"
-import { Panel, Pill } from "@/components/admin/status"
-import { initialState } from "@/lib/action"
+import { Field, SubmitButton, useActionFeedback, useToastAction } from "@/components/form"
+import { ConfirmAction, FormDialog } from "@/components/admin/ui"
+import { EmptyState, Panel, Pill } from "@/components/admin/status"
 import { WEEKDAYS, WEEKDAYS_SHORT, fmt, hhmm, localDateISO } from "@/lib/format"
 import type { Tables } from "@/lib/database.types"
 import { addBlock, addBreak, deleteBlock, deleteBreak, deleteException, saveException, saveWeek } from "./actions"
@@ -17,7 +15,7 @@ import { addBlock, addBreak, deleteBlock, deleteBreak, deleteException, saveExce
 const ORDER = [1, 2, 3, 4, 5, 6, 0]
 
 export function WeekForm({ hours }: { hours: Tables<"business_hours">[] }) {
-  const [state, action] = useActionState(saveWeek, initialState)
+  const [state, action] = useToastAction(saveWeek)
   useActionFeedback(state)
   const byDay = new Map(hours.map((h) => [h.weekday, h]))
   const [open, setOpen] = React.useState<Record<number, boolean>>(() => Object.fromEntries(hours.map((h) => [h.weekday, h.is_open])))

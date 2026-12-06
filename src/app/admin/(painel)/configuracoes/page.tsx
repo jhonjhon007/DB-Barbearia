@@ -34,7 +34,7 @@ export default async function ConfiguracoesPage() {
     <>
       <PageHeader title="Preferências" description="Regras do agendamento online, profissional, pagamentos e conta." />
       <div className="grid gap-6">
-        <div id="agendamento" className="grid scroll-mt-20 gap-6 lg:grid-cols-[1fr_360px]">
+        <div id="agendamento" className="grid scroll-mt-20 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <Panel title="Regras do agendamento" description="Usadas pelo site para calcular os horários disponíveis.">
             {settings.data && <BookingPrefsForm s={settings.data} />}
           </Panel>

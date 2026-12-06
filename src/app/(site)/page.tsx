@@ -228,7 +228,7 @@ export default async function HomePage() {
           </div>
           {site.address && (
             <div className="overflow-hidden rounded-2xl border border-border">
-              <iframe title={`Mapa: ${site.address}`} src={`https://maps.google.com/maps?q=${mapsQuery}&output=embed`} className="h-80 w-full grayscale invert-[0.9] hue-rotate-180" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+              <iframe title={`Mapa: ${site.address}`} src={`https://www.google.com/maps?q=${mapsQuery}&output=embed`} className="h-80 w-full grayscale invert-[0.9] hue-rotate-180" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
             </div>
           )}
         </div>

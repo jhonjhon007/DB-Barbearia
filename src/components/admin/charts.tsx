@@ -21,13 +21,13 @@ export function Legend({ items }: { items: { label: string; color: string }[] })
 }
 
 /** Barras agrupadas (mesma escala, um único eixo) com tooltip por mês. */
-export function MonthlyBars({ data }: { data: { label: string; a: number; b: number }[] }) {
+export function MonthlyBars({ data }: { data: { label: string; title: string; a: number; b: number }[] }) {
   const max = Math.max(1, ...data.flatMap((d) => [d.a, d.b]))
   const ticks = [1, 0.5, 0]
   return (
-    <figure className="grid gap-3">
+    <figure className="grid min-w-0 gap-3 [&>*]:min-w-0">
       <Legend items={[{ label: "Receitas recebidas", color: GOLD }, { label: "Despesas pagas", color: NEUTRAL }]} />
-      <div className="relative grid grid-cols-[auto_1fr] gap-2">
+      <div className="relative grid grid-cols-[auto_minmax(0,1fr)] gap-2">
         <div className="flex h-48 flex-col justify-between text-right text-[10px] text-muted-foreground tabular-nums">
           {ticks.map((t) => <span key={t}>{money(Math.round(max * t)).replace(/,00$/, "")}</span>)}
         </div>
@@ -37,11 +37,11 @@ export function MonthlyBars({ data }: { data: { label: string; a: number; b: num
           </div>
           <div className="relative flex h-full items-end gap-[2px]">
             {data.map((d) => (
-              <div key={d.label} className="group relative flex h-full flex-1 items-end justify-center gap-[2px] rounded-sm hover:bg-white/[0.03]" tabIndex={0} aria-label={`${d.label}: receitas ${money(d.a)}, despesas ${money(d.b)}`}>
+              <div key={d.title} className="group relative flex h-full min-w-0 flex-1 items-end justify-center gap-[2px] rounded-sm hover:bg-white/[0.03]" tabIndex={0} aria-label={`${d.title}: receitas ${money(d.a)}, despesas ${money(d.b)}`}>
                 <span className="w-full max-w-4 rounded-t-[4px]" style={{ height: `${(d.a / max) * 100}%`, background: GOLD, minHeight: d.a ? 2 : 0 }} />
                 <span className="w-full max-w-4 rounded-t-[4px]" style={{ height: `${(d.b / max) * 100}%`, background: NEUTRAL, minHeight: d.b ? 2 : 0 }} />
                 <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-max -translate-x-1/2 rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-lg group-hover:block group-focus:block">
-                  <p className="mb-1 font-medium">{d.label}</p>
+                  <p className="mb-1 font-medium capitalize">{d.title}</p>
                   <p className="flex items-center gap-1.5"><span className="size-2 rounded-sm" style={{ background: GOLD }} />Receitas <span className="ml-auto pl-3 tabular-nums">{money(d.a)}</span></p>
                   <p className="flex items-center gap-1.5"><span className="size-2 rounded-sm" style={{ background: NEUTRAL }} />Despesas <span className="ml-auto pl-3 tabular-nums">{money(d.b)}</span></p>
                   <p className="mt-1 border-t border-border pt-1">Saldo <span className="float-right pl-3 tabular-nums">{money(d.a - d.b)}</span></p>
@@ -51,8 +51,8 @@ export function MonthlyBars({ data }: { data: { label: string; a: number; b: num
           </div>
         </div>
         <div />
-        <div className="flex gap-[2px] text-center text-[10px] text-muted-foreground">
-          {data.map((d) => <span key={d.label} className="flex-1 truncate">{d.label}</span>)}
+        <div className="flex min-w-0 gap-[2px] text-center text-[9px] text-muted-foreground sm:text-[10px]">
+          {data.map((d) => <span key={d.title} className="min-w-0 flex-1 truncate">{d.label}</span>)}
         </div>
       </div>
     </figure>
@@ -65,7 +65,7 @@ export function RankBars({ items, format = (n: number) => String(n), className }
   return (
     <ul className={cn("grid gap-2.5", className)}>
       {items.map((i) => (
-        <li key={i.label} className="grid gap-1 text-sm">
+        <li key={i.label} className="grid min-w-0 gap-1 text-sm">
           <div className="flex justify-between gap-3">
             <span className="truncate">{i.label}</span>
             <span className="shrink-0 text-muted-foreground tabular-nums">{format(i.value)}{i.hint ? ` · ${i.hint}` : ""}</span>

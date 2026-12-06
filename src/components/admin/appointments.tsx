@@ -264,7 +264,7 @@ export function AppointmentCard({
   const click = (k: string) => setTimeout(() => ref.current[k]?.click(), 0)
 
   return (
-    <div className={cn("flex gap-3 rounded-xl border border-border bg-card p-3 sm:p-4", !open && a.status !== "concluido" && "opacity-70")}>
+    <div className={cn("flex min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4", !open && a.status !== "concluido" && "opacity-70")}>
       <div className="w-14 shrink-0 text-center">
         {showDate && <p className="text-[11px] text-muted-foreground uppercase">{fmt(a.starts_at, "EEE dd/MM")}</p>}
         <p className="font-heading text-lg font-semibold tabular-nums">{fmt(a.starts_at, "HH:mm")}</p>
@@ -273,7 +273,7 @@ export function AppointmentCard({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           {a.customer ? (
-            <Link href={`/admin/clientes/${a.customer.id}`} className="truncate font-medium hover:text-gold">{a.customer.full_name}</Link>
+            <Link href={`/admin/clientes/${a.customer.id}`} className="max-w-full min-w-0 truncate font-medium hover:text-gold">{a.customer.full_name}</Link>
           ) : (
             <span className="font-medium">Cliente removido</span>
           )}

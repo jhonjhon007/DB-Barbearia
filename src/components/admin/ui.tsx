@@ -1,8 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { useActionState } from "react"
-import type { LucideIcon } from "lucide-react"
 import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import {
@@ -16,7 +14,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { FormMessage, SubmitButton, useActionFeedback } from "@/components/form"
+import { FormMessage, SubmitButton, useActionFeedback, useToastAction } from "@/components/form"
 import { initialState, type ActionState } from "@/lib/action"
 
 export type ServerAction = (state: ActionState, formData: FormData) => Promise<ActionState>
@@ -43,7 +41,7 @@ export function FormDialog({
 }) {
   const [open, setOpen] = React.useState(false)
   const [formKey, setFormKey] = React.useState(0)
-  const [state, formAction] = useActionState(action, initialState)
+  const [state, formAction] = useToastAction(action)
   useActionFeedback(state, () => {
     setOpen(false)
     onSuccess?.()
@@ -98,7 +96,7 @@ export function ConfirmAction({
   children?: React.ReactNode
 }) {
   const [open, setOpen] = React.useState(false)
-  const [state, formAction] = useActionState(action, initialState)
+  const [state, formAction] = useToastAction(action)
   useActionFeedback(state, () => setOpen(false))
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
@@ -137,7 +135,7 @@ export function InlineAction({
   children: React.ReactNode
   className?: string
 }) {
-  const [state, formAction] = useActionState(action, initialState)
+  const [state, formAction] = useToastAction(action)
   useActionFeedback(state)
   return (
     <form action={formAction} className={className}>
@@ -149,29 +147,3 @@ export function InlineAction({
   )
 }
 
-export function EmptyState({
-  icon: Icon,
-  title,
-  description,
-  action,
-  className,
-}: {
-  icon: LucideIcon
-  title: string
-  description?: string
-  action?: React.ReactNode
-  className?: string
-}) {
-  return (
-    <div className={cn("grid justify-items-center gap-3 rounded-xl border border-dashed border-border px-6 py-12 text-center", className)}>
-      <span className="grid size-12 place-items-center rounded-full border border-gold/25 bg-gold/8 text-gold">
-        <Icon className="size-5" />
-      </span>
-      <div className="max-w-sm">
-        <p className="font-medium">{title}</p>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-      </div>
-      {action}
-    </div>
-  )
-}

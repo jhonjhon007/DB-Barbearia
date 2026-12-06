@@ -2,8 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { AlertTriangle, ChevronLeft, ChevronRight, Lock } from "lucide-react"
 import { PageHeader } from "@/components/admin/shell"
-import { Panel, Pill, Stat } from "@/components/admin/status"
-import { EmptyState } from "@/components/admin/ui"
+import { EmptyState, Panel, Pill, Stat } from "@/components/admin/status"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { createClient } from "@/lib/supabase/server"
@@ -88,7 +87,7 @@ export default async function CaixaPage({ searchParams }: PageProps<"/admin/caix
         <Stat label="Saldo do dia" value={money(received - spent)} tone={received - spent < 0 ? "danger" : "success"} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid content-start gap-6">
           <Panel title="Por forma de pagamento" description={closing ? "Valores gravados no fechamento." : "Conferência ao vivo."}>
             {byMethod.size === 0 ? (

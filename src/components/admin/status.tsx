@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react"
 import { cn } from "cn"
 import { STATUS_LABEL } from "@/lib/format"
 import type { Enums } from "@/lib/database.types"
@@ -32,7 +33,7 @@ export function Pill({ tone = "muted", children, className }: { tone?: "muted" |
 
 export function Panel({ title, description, actions, children, className }: { title?: string; description?: string; actions?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-xl border border-border bg-card", className)}>
+    <section className={cn("min-w-0 rounded-xl border border-border bg-card", className)}>
       {(title || actions) && (
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
@@ -42,7 +43,7 @@ export function Panel({ title, description, actions, children, className }: { ti
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
       )}
-      <div className="p-4 sm:p-5">{children}</div>
+      <div className="min-w-0 p-4 sm:p-5">{children}</div>
     </section>
   )
 }
@@ -53,6 +54,34 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("mt-1.5 font-heading text-xl font-semibold tabular-nums sm:text-2xl", tone === "gold" && "text-gold-light", tone === "success" && "text-success", tone === "danger" && "text-destructive")}>{value}</p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+    </div>
+  )
+}
+
+/** Estado vazio. Fica num módulo sem "use client" para aceitar ícones vindos de páginas do servidor. */
+export function EmptyState({
+  icon: Icon,
+  title,
+  description,
+  action,
+  className,
+}: {
+  icon: LucideIcon
+  title: string
+  description?: string
+  action?: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div className={cn("grid justify-items-center gap-3 rounded-xl border border-dashed border-border px-6 py-12 text-center", className)}>
+      <span className="grid size-12 place-items-center rounded-full border border-gold/25 bg-gold/8 text-gold">
+        <Icon className="size-5" />
+      </span>
+      <div className="max-w-sm">
+        <p className="font-medium">{title}</p>
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      </div>
+      {action}
     </div>
   )
 }

@@ -4,8 +4,8 @@ import { notFound } from "next/navigation"
 import { ArrowLeft, CalendarPlus, MessageCircle, ShieldOff, Trash2 } from "lucide-react"
 import { PageHeader } from "@/components/admin/shell"
 import { AppointmentCard, NewAppointmentDialog } from "@/components/admin/appointments"
-import { Panel, Stat } from "@/components/admin/status"
-import { ConfirmAction, EmptyState } from "@/components/admin/ui"
+import { EmptyState, Panel, Stat } from "@/components/admin/status"
+import { ConfirmAction } from "@/components/admin/ui"
 import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/server"
 import { APPT_SELECT, type AppointmentItem } from "@/lib/queries/appointments"
@@ -55,13 +55,13 @@ export default async function ClientePage({ params }: PageProps<"/admin/clientes
         <Stat label="Última visita" value={s.last_visit ? fmt(s.last_visit, "dd/MM/yy") : "—"} hint={s.avg_days_between ? `retorna a cada ~${s.avg_days_between} dias` : undefined} />
         <Stat label="Cancelou / faltou" value={`${s.canceled ?? 0} / ${s.no_show ?? 0}`} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Panel title="Histórico" description={`${list.length} agendamento(s)`}>
           {list.length === 0 ? <EmptyState icon={CalendarPlus} title="Sem agendamentos" className="py-8" /> : <div className="grid gap-2">{list.map((a) => <AppointmentCard key={a.id} a={a} methods={opts.methods} showDate />)}</div>}
         </Panel>
         <div className="grid content-start gap-6">
           <Panel title="Observações">
-            <p className="text-sm whitespace-pre-wrap text-muted-foreground">{c.notes || "Nenhuma observação."}</p>
+            <p className="text-sm break-words whitespace-pre-wrap text-muted-foreground">{c.notes || "Nenhuma observação."}</p>
           </Panel>
           {(s.top_services ?? []).length > 0 && (
             <Panel title="Serviços preferidos">

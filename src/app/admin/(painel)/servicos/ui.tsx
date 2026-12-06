@@ -6,8 +6,8 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Field } from "@/components/form"
-import { ConfirmAction, EmptyState, FormDialog, InlineAction } from "@/components/admin/ui"
-import { Pill } from "@/components/admin/status"
+import { ConfirmAction, FormDialog, InlineAction } from "@/components/admin/ui"
+import { EmptyState, Pill } from "@/components/admin/status"
 import { ImageUpload } from "@/components/admin/image-upload"
 import { centsToInput, durationLabel, money } from "@/lib/format"
 import { publicMediaUrl } from "@/lib/supabase/env"
@@ -90,7 +90,7 @@ function CategoryDialog({ category, trigger }: { category?: Category; trigger: R
 export function ServicesView({ services, categories }: { services: Service[]; categories: Category[] }) {
   const catName = new Map(categories.map((c) => [c.id, c.name]))
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <section className="grid content-start gap-3">
         <div className="flex items-center justify-between">
           <h2 className="text-[15px] font-semibold">Serviços ({services.length})</h2>
