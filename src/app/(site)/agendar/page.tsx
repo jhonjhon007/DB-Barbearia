@@ -1,0 +1,38 @@
+import type { Metadata } from "next"
+import { CalendarClock, MessageCircle } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { loadSite } from "@/lib/queries/site"
+import { Booking } from "./booking"
+
+export const metadata: Metadata = {
+  title: "Agendar horário",
+  description: "Agende seu horário na DB Barbearia em poucos passos.",
+  alternates: { canonical: "/agendar" },
+}
+
+export default async function AgendarPage() {
+  const site = await loadSite()
+  const catName = new Map(site.categories.map((c) => [c.id, c.name]))
+  return (
+    <div className="mx-auto min-h-[80svh] max-w-4xl px-4 pt-28 pb-20 sm:px-6">
+      <p className="mb-3 text-xs font-medium tracking-[0.25em] text-gold uppercase">Agendamento online</p>
+      <h1 className="mb-10 text-4xl font-semibold sm:text-5xl">Reserve seu horário</h1>
+      {site.bookingActive && site.services.length > 0 ? (
+        <Booking
+          services={site.services.map((s) => ({ id: s.id, name: s.name, description: s.description, price_cents: s.price_cents, duration_minutes: s.duration_minutes, category: s.category_id ? (catName.get(s.category_id) ?? null) : null }))}
+          shopName={site.settings?.name ?? "DB Barbearia"}
+          address={site.address}
+          shopPhone={site.settings?.whatsapp ?? null}
+          policy={site.settings?.cancellation_policy ?? null}
+        />
+      ) : (
+        <div className="grid max-w-lg justify-items-start gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <CalendarClock className="size-8 text-gold" />
+          <h2 className="text-2xl font-semibold">Agendamento online em breve</h2>
+          <p className="text-muted-foreground">Enquanto isso, agende diretamente com a barbearia pelo WhatsApp.</p>
+          {site.whatsapp && <Button asChild size="lg"><a href={site.whatsapp} target="_blank" rel="noopener"><MessageCircle /> Agendar pelo WhatsApp</a></Button>}
+        </div>
+      )}
+    </div>
+  )
+}
