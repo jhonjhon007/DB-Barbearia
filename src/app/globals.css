@@ -1,26 +1,108 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Identidade DB Barbearia: somente preto e dourado (tema escuro único). */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-space-grotesk);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-surface: var(--surface);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  color-scheme: dark;
+  --background: #08090b;
+  --foreground: #f4f4f2;
+  --surface: #0f1013;
+  --card: #17191d;
+  --card-foreground: #f4f4f2;
+  --popover: #17191d;
+  --popover-foreground: #f4f4f2;
+  --primary: #c6a15b;
+  --primary-foreground: #08090b;
+  --secondary: #202227;
+  --secondary-foreground: #f4f4f2;
+  --muted: #1c1e22;
+  --muted-foreground: #a1a1aa;
+  --accent: #23252a;
+  --accent-foreground: #f4f4f2;
+  --gold: #c6a15b;
+  --gold-light: #e5c989;
+  /* Cores semânticas discretas, apenas para status */
+  --destructive: #e5484d;
+  --success: #46a758;
+  --warning: #e5a03b;
+  --info: #6b9bd8;
+  --border: rgb(244 244 242 / 0.09);
+  --input: rgb(244 244 242 / 0.14);
+  --ring: #c6a15b;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    @apply font-heading tracking-tight;
+  }
+  ::selection {
+    background: rgb(198 161 91 / 0.35);
+  }
+  /* Inputs nativos de data/hora legíveis no tema escuro */
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator,
+  input[type="month"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8) sepia(0.4) saturate(2) hue-rotate(5deg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .text-gold-gradient {
+    background: linear-gradient(120deg, #e5c989 0%, #c6a15b 55%, #9c7a3c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .gold-line {
+    background: linear-gradient(90deg, transparent, #c6a15b, transparent);
+  }
 }

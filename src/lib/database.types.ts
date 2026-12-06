@@ -993,6 +993,7 @@ export type Database = {
         Returns: { starts_at: string }[]
       }
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      merge_customers: { Args: { p_keep: string; p_remove: string }; Returns: undefined }
       mark_password_set: { Args: Record<PropertyKey, never>; Returns: undefined }
       owner_email_matches: { Args: { p_email: string }; Returns: boolean }
       owner_setup_state: { Args: Record<PropertyKey, never>; Returns: Json }

@@ -255,6 +255,17 @@ begin
   assert not exists (select 1 from public.audit_log where entity = 'customers' and 'full_name' = any (changed_fields) and action = 'insert'), 'insert não deveria listar campos';
 end $$;
 
+-- 10b. Unir clientes duplicados
+do $$
+declare v_a uuid; v_b uuid;
+begin
+  select id into v_a from public.customers where full_name = 'João da Silva';
+  select id into v_b from public.customers where full_name = 'Maria da Silva';
+  perform public.merge_customers(v_a, v_b);
+  assert not exists (select 1 from public.customers where id = v_b), 'cadastro removido ainda existe';
+  assert (select count(*) from public.appointments where customer_id = v_a) >= 3, 'agendamentos não foram movidos';
+end $$;
+
 -- 11. Pagamento não pode ir para agendamento cancelado; desligar agendamento online
 do $$
 declare v_appt uuid;
