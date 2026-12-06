@@ -177,14 +177,19 @@ export default async function FinanceiroPage({ searchParams }: PageProps<"/admin
       {tab === "categorias" && (
         <div className="grid gap-6 lg:grid-cols-2">
           {(["despesa", "receita"] as const).map((type) => (
-            <Panel key={type} title={type === "despesa" ? "Categorias de despesa" : "Categorias de receita"} actions={<FinCategoryDialog type={type} />}>
+            <Panel key={type} title={type === "despesa" ? "Categorias de despesa" : "Categorias de receita"} description={type === "receita" ? "As automáticas recebem os atendimentos e as vendas e não podem ser alteradas." : undefined} actions={<FinCategoryDialog type={type} />}>
               <ul className="divide-y divide-border">
                 {categories.filter((c) => c.type === type).map((c) => (
                   <li key={c.id} className="flex items-center gap-2 py-2.5 text-sm">
                     <span className={cn("flex-1", !c.active && "text-muted-foreground line-through")}>{c.name}</span>
-                    {c.system_key && <Pill tone="gold">Automática</Pill>}
-                    <FinCategoryDialog c={c} trigger={<Button size="icon-sm" variant="ghost" aria-label={`Editar ${c.name}`}><Pencil /></Button>} />
-                    <DeleteFinCategory c={c} />
+                    {c.system_key ? (
+                      <Pill tone="gold">Automática · protegida</Pill>
+                    ) : (
+                      <>
+                        <FinCategoryDialog c={c} trigger={<Button size="icon-sm" variant="ghost" aria-label={`Editar ${c.name}`}><Pencil /></Button>} />
+                        <DeleteFinCategory c={c} />
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>

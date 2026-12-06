@@ -283,6 +283,56 @@ begin
 end $$;
 reset role;
 
+-- 12. Endurecimento: estoque inicial só por movimentação; categorias do sistema intocáveis pelo painel
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', true);
+do $$
+declare v_prod uuid; v_cat uuid := (select id from public.financial_categories where system_key = 'atendimentos'); v_own uuid;
+begin
+  -- produto com quantidade inicial direta: recusado (permissão de coluna)
+  begin
+    insert into public.products (name, quantity) values ('Gel', 10);
+    raise exception 'produto criado com saldo direto';
+  exception when insufficient_privilege then null;
+  end;
+  -- caminho correto: saldo zero + entrada registrada
+  insert into public.products (name) values ('Gel') returning id into v_prod;
+  assert (select quantity from public.products where id = v_prod) = 0;
+  insert into public.inventory_movements (product_id, type, quantity) values (v_prod, 'entrada', 7);
+  assert (select quantity from public.products where id = v_prod) = 7, 'entrada não refletiu no saldo';
+  assert (select count(*) from public.inventory_movements where product_id = v_prod) = 1;
+  -- edição normal do produto continua permitida
+  update public.products set min_quantity = 2, price_cents = 3000 where id = v_prod;
+
+  -- categorias do sistema: criar, renomear, desativar, excluir → recusado
+  begin
+    insert into public.financial_categories (name, type, system_key) values ('Falsa', 'receita', 'falsa');
+    raise exception 'categoria de sistema criada';
+  exception when insufficient_privilege then null;
+  end;
+  perform pg_temp.expect_error(format('update public.financial_categories set name = %L where id = %L', 'Serviços', v_cat), 'reservada ao sistema');
+  perform pg_temp.expect_error(format('update public.financial_categories set active = false where id = %L', v_cat), 'reservada ao sistema');
+  perform pg_temp.expect_error(format('delete from public.financial_categories where id = %L', v_cat), 'reservada ao sistema');
+  begin
+    update public.financial_categories set system_key = 'x' where system_key is null;
+    raise exception 'system_key alterada';
+  exception when insufficient_privilege then null;
+  end;
+  -- categorias próprias continuam livres
+  insert into public.financial_categories (name, type) values ('Marketing', 'despesa') returning id into v_own;
+  update public.financial_categories set name = 'Marketing digital', active = false where id = v_own;
+  delete from public.financial_categories where id = v_own;
+  -- lançamento automático continua usando a categoria do sistema
+  assert exists (select 1 from public.financial_transactions where source = 'atendimento' and category_id = v_cat), 'receita automática sem categoria do sistema';
+end $$;
+reset role;
+-- Mesmo fora da API (ex.: SQL direto), o saldo não muda sem movimentação
+do $$ begin
+  perform pg_temp.expect_error($q$insert into public.products (name, quantity) values ('Direto', 3)$q$, 'movimentação de entrada');
+  perform pg_temp.expect_error($q$update public.products set quantity = quantity + 1$q$, 'só muda por movimentação');
+  perform pg_temp.expect_error($q$delete from public.financial_categories where system_key = 'venda_produtos'$q$, 'não pode ser removida');
+end $$;
+
 select 'TODOS OS TESTES PASSARAM' as resultado;
 rollback;
 

@@ -443,7 +443,6 @@ export type Database = {
           id?: string
           name: string
           sort_order?: number
-          system_key?: string | null
           type: Database["public"]["Enums"]["transaction_type"]
         }
         Update: {
@@ -451,7 +450,6 @@ export type Database = {
           id?: string
           name?: string
           sort_order?: number
-          system_key?: string | null
           type?: Database["public"]["Enums"]["transaction_type"]
         }
         Relationships: []
@@ -668,7 +666,6 @@ export type Database = {
           min_quantity?: number
           name: string
           price_cents?: number | null
-          quantity?: number
           sku?: string | null
           supplier_id?: string | null
           updated_at?: string
@@ -683,7 +680,6 @@ export type Database = {
           min_quantity?: number
           name?: string
           price_cents?: number | null
-          quantity?: number
           sku?: string | null
           supplier_id?: string | null
           updated_at?: string

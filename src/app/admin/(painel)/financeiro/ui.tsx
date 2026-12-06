@@ -192,8 +192,7 @@ export function FinCategoryDialog({ c, trigger, type = "despesa" }: { c?: Cat; t
               <option value="receita">Receita</option>
             </NativeSelect>
           </Field>
-          {c && !c.system_key && <CheckField name="active" defaultChecked={c.active} label="Ativa (disponível em novos lançamentos)" />}
-          {c?.system_key && <input type="hidden" name="active" value="on" />}
+          {c && <CheckField name="active" defaultChecked={c.active} label="Ativa (disponível em novos lançamentos)" />}
         </>
       )}
     </FormDialog>

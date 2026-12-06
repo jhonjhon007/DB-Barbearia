@@ -18,6 +18,8 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
   auditoria sem dados pessoais, trava do agendamento online (`set_booking_enabled` valida a prontidão).
 - Dinheiro em centavos (integer). Fuso: America/Sao_Paulo.
 - Após cada migration: regenerar `src/lib/database.types.ts`.
+  Ajustes manuais a reaplicar depois de regenerar: `appointments.Insert` (campos preenchidos por gatilho opcionais),
+  `products.Insert/Update` sem `quantity` e `financial_categories.Insert/Update` sem `system_key` (o banco recusa esses campos).
 
 ## Segurança
 - RLS em todas as tabelas. Visitante lê só conteúdo ativo/publicado e agenda via RPC.

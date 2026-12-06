@@ -160,6 +160,10 @@ export async function saveFinCategory(_: ActionState, fd: FormData): Promise<Act
   if (!parsed.success) return zodFail(parsed.error)
   const supabase = await ownerClient()
   const { id: cid, ...row } = parsed.data
+  if (cid) {
+    const { data: cur } = await supabase.from("financial_categories").select("system_key").eq("id", cid).maybeSingle()
+    if (cur?.system_key) return fail("Categoria reservada ao sistema: não pode ser alterada.")
+  }
   const { error } = cid
     ? await supabase.from("financial_categories").update({ name: row.name, active: row.active }).eq("id", cid)
     : await supabase.from("financial_categories").insert(row)
