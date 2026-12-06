@@ -211,7 +211,7 @@ export function Booking({ services, shopName, address, shopPhone, policy }: { se
           <h2 className="text-2xl font-semibold">Confira e confirme</h2>
           <dl className="grid gap-3 rounded-xl border border-border bg-card p-5 text-sm">
             <Row k="Serviço" v={service.name} />
-            <Row k="Data" v={<span className="capitalize">{fmt(slot.iso, "EEEE, dd 'de' MMMM")}</span>} />
+            <Row k="Data" v={<span className="inline-block first-letter:uppercase">{fmt(slot.iso, "EEEE, dd 'de' MMMM")}</span>} />
             <Row k="Horário" v={`${slot.label} · ${durationLabel(service.duration_minutes)}`} />
             <Row k="Valor" v={money(service.price_cents)} />
             <Row k="Nome" v={name} />
@@ -272,7 +272,7 @@ function Success({ done, minutes, shopName, address, shopPhone, name, topRef }: 
       <div>
         <h2 className="text-3xl font-semibold">Agendamento recebido!</h2>
         <p className="mt-2 text-muted-foreground">
-          <strong className="text-foreground">{done.serviceName}</strong> · <span className="capitalize">{when}</span>
+          <strong className="text-foreground">{done.serviceName}</strong> · <span className="inline-block first-letter:uppercase">{when}</span>
           {done.priceCents !== null && <> · {money(done.priceCents)}</>}
         </p>
         <p className="mt-3 text-sm text-muted-foreground">Seu horário está reservado e aguarda a confirmação da barbearia. Se precisar remarcar ou cancelar, fale pelo WhatsApp.</p>

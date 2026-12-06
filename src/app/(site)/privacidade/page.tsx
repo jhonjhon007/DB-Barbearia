@@ -51,7 +51,7 @@ export default async function PrivacidadePage() {
       <h2>Contato</h2>
       <ul>
         {contact && <li>E-mail: {contact}</li>}
-        {whatsapp && <li><a href={whatsapp} target="_blank" rel="noopener" className="text-gold-light underline underline-offset-4">WhatsApp da barbearia</a></li>}
+        {whatsapp && <li><a href={whatsapp} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center text-gold-light underline underline-offset-4">WhatsApp da barbearia</a></li>}
         {!contact && !whatsapp && <li>Fale diretamente com a barbearia.</li>}
       </ul>
       <p className="!mt-10 text-xs">Última atualização: dezembro de 2026.</p>

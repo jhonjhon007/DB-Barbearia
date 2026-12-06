@@ -14,16 +14,16 @@ export function SiteFooter({ site }: { site: SiteData }) {
           {s?.slogan && <p className="text-sm text-muted-foreground">{s.slogan}</p>}
           {s?.positioning && <p className="text-xs tracking-[0.2em] text-gold uppercase">{s.positioning}</p>}
         </div>
-        <div className="grid content-start gap-2 text-sm">
+        <div className="grid content-start gap-1 text-sm">
           <p className="font-heading font-semibold">Contato</p>
-          {site.whatsapp && <a href={site.whatsapp} target="_blank" rel="noopener" className="flex items-center gap-2 text-muted-foreground hover:text-foreground"><MessageCircle className="size-4" /> WhatsApp</a>}
-          {site.instagram && <a href={site.instagram} target="_blank" rel="noopener" className="flex items-center gap-2 text-muted-foreground hover:text-foreground"><InstagramIcon className="size-4" /> @{s?.instagram?.replace(/^@/, "")}</a>}
+          {site.whatsapp && <a href={site.whatsapp} target="_blank" rel="noopener" className="flex min-h-10 items-center gap-2 text-muted-foreground hover:text-foreground"><MessageCircle className="size-4" /> WhatsApp</a>}
+          {site.instagram && <a href={site.instagram} target="_blank" rel="noopener" className="flex min-h-10 items-center gap-2 text-muted-foreground hover:text-foreground"><InstagramIcon className="size-4" /> @{s?.instagram?.replace(/^@/, "")}</a>}
           {site.address && <p className="flex items-start gap-2 text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" /> {site.address}</p>}
         </div>
-        <div className="grid content-start gap-2 text-sm">
+        <div className="grid content-start gap-1 text-sm">
           <p className="font-heading font-semibold">Links</p>
-          {site.bookingActive && <Link href="/agendar" className="text-muted-foreground hover:text-foreground">Agendar horário</Link>}
-          <Link href="/privacidade" className="text-muted-foreground hover:text-foreground">Política de privacidade</Link>
+          {site.bookingActive && <Link href="/agendar" className="flex min-h-10 items-center text-muted-foreground hover:text-foreground">Agendar horário</Link>}
+          <Link href="/privacidade" className="flex min-h-10 items-center text-muted-foreground hover:text-foreground">Política de privacidade</Link>
         </div>
       </div>
       <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">

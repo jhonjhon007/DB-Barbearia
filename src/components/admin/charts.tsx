@@ -28,7 +28,7 @@ export function MonthlyBars({ data }: { data: { label: string; title: string; a:
     <figure className="grid min-w-0 gap-3 [&>*]:min-w-0">
       <Legend items={[{ label: "Receitas recebidas", color: GOLD }, { label: "Despesas pagas", color: NEUTRAL }]} />
       <div className="relative grid grid-cols-[auto_minmax(0,1fr)] gap-2">
-        <div className="flex h-48 flex-col justify-between text-right text-[10px] text-muted-foreground tabular-nums">
+        <div className="flex h-48 flex-col justify-between text-right text-xs text-muted-foreground tabular-nums">
           {ticks.map((t) => <span key={t}>{money(Math.round(max * t)).replace(/,00$/, "")}</span>)}
         </div>
         <div className="relative h-48">
@@ -41,7 +41,7 @@ export function MonthlyBars({ data }: { data: { label: string; title: string; a:
                 <span className="w-full max-w-4 rounded-t-[4px]" style={{ height: `${(d.a / max) * 100}%`, background: GOLD, minHeight: d.a ? 2 : 0 }} />
                 <span className="w-full max-w-4 rounded-t-[4px]" style={{ height: `${(d.b / max) * 100}%`, background: NEUTRAL, minHeight: d.b ? 2 : 0 }} />
                 <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-max -translate-x-1/2 rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-lg group-hover:block group-focus:block">
-                  <p className="mb-1 font-medium capitalize">{d.title}</p>
+                  <p className="mb-1 font-medium first-letter:uppercase">{d.title}</p>
                   <p className="flex items-center gap-1.5"><span className="size-2 rounded-sm" style={{ background: GOLD }} />Receitas <span className="ml-auto pl-3 tabular-nums">{money(d.a)}</span></p>
                   <p className="flex items-center gap-1.5"><span className="size-2 rounded-sm" style={{ background: NEUTRAL }} />Despesas <span className="ml-auto pl-3 tabular-nums">{money(d.b)}</span></p>
                   <p className="mt-1 border-t border-border pt-1">Saldo <span className="float-right pl-3 tabular-nums">{money(d.a - d.b)}</span></p>
@@ -51,8 +51,13 @@ export function MonthlyBars({ data }: { data: { label: string; title: string; a:
           </div>
         </div>
         <div />
-        <div className="flex min-w-0 gap-[2px] text-center text-[9px] text-muted-foreground sm:text-[10px]">
-          {data.map((d) => <span key={d.title} className="min-w-0 flex-1 truncate">{d.label}</span>)}
+        <div className="flex min-w-0 gap-[2px] text-center text-xs text-muted-foreground">
+          {data.map((d) => (
+            <span key={d.title} className="min-w-0 flex-1 truncate" title={d.title}>
+              <span className="sm:hidden" aria-hidden>{d.label.charAt(0).toUpperCase()}</span>
+              <span className="hidden sm:inline">{d.label}</span>
+            </span>
+          ))}
         </div>
       </div>
     </figure>

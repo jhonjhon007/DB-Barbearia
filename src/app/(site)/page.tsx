@@ -205,7 +205,7 @@ export default async function HomePage() {
             {site.address && (
               <div>
                 <p className="flex items-start gap-2"><MapPin className="mt-0.5 size-5 shrink-0 text-gold" /> {site.address}</p>
-                <a href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`} target="_blank" rel="noopener" className="mt-2 inline-block text-sm text-gold-light underline-offset-4 hover:underline">Como chegar</a>
+                <a href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`} target="_blank" rel="noopener" className="mt-1 inline-flex min-h-10 items-center text-sm text-gold-light underline-offset-4 hover:underline">Como chegar</a>
               </div>
             )}
             {hasHours && (

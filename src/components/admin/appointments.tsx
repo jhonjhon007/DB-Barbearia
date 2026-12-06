@@ -266,19 +266,19 @@ export function AppointmentCard({
   return (
     <div className={cn("flex min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4", !open && a.status !== "concluido" && "opacity-70")}>
       <div className="w-14 shrink-0 text-center">
-        {showDate && <p className="text-[11px] text-muted-foreground uppercase">{fmt(a.starts_at, "EEE dd/MM")}</p>}
+        {showDate && <p className="text-xs text-muted-foreground uppercase">{fmt(a.starts_at, "EEE dd/MM")}</p>}
         <p className="font-heading text-lg font-semibold tabular-nums">{fmt(a.starts_at, "HH:mm")}</p>
-        <p className="text-[11px] text-muted-foreground tabular-nums">{fmt(a.ends_at, "HH:mm")}</p>
+        <p className="text-xs text-muted-foreground tabular-nums">{fmt(a.ends_at, "HH:mm")}</p>
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           {a.customer ? (
-            <Link href={`/admin/clientes/${a.customer.id}`} className="max-w-full min-w-0 truncate font-medium hover:text-gold">{a.customer.full_name}</Link>
+            <Link href={`/admin/clientes/${a.customer.id}`} className="-my-2.5 max-w-full min-w-0 truncate py-2.5 font-medium hover:text-gold">{a.customer.full_name}</Link>
           ) : (
             <span className="font-medium">Cliente removido</span>
           )}
           <StatusBadge status={a.status} />
-          {a.source === "online" && <span className="text-[11px] text-gold">● online</span>}
+          {a.source === "online" && <span className="text-xs text-gold">● online</span>}
         </div>
         <p className="mt-0.5 truncate text-sm text-muted-foreground">
           {a.service_name} · {money(a.price_cents)}

@@ -26,7 +26,7 @@ export function SiteHeader({ nav, cta }: { nav: NavItem[]; cta: { href: string; 
   return (
     <header className={cn("fixed inset-x-0 top-0 z-40 transition-colors", scrolled || open ? "border-b border-border bg-background/90 backdrop-blur-md" : "bg-transparent")}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" aria-label="DB Barbearia, início" onClick={() => setOpen(false)}><Logo /></Link>
+        <Link href="/" aria-label="DB Barbearia, início" onClick={() => setOpen(false)} className="flex min-h-10 items-center"><Logo /></Link>
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex" aria-label="Principal">
           {nav.map((n) => <a key={n.href} href={n.href} className="transition-colors hover:text-foreground">{n.label}</a>)}
         </nav>

@@ -16,7 +16,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="grid gap-6" aria-label="Menu do painel">
       {NAV.map((group) => (
         <div key={group.label} className="grid gap-1">
-          <p className="px-3 pb-1 text-[11px] font-medium tracking-[0.16em] text-muted-foreground/70 uppercase">{group.label}</p>
+          <p className="px-3 pb-1 text-xs font-medium tracking-[0.16em] text-muted-foreground/70 uppercase">{group.label}</p>
           {group.items.map((item) => {
             const active = isActive(pathname, item.href)
             return (
@@ -81,7 +81,7 @@ export function AdminShell({
 
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur lg:hidden">
-          <Link href="/admin">
+          <Link href="/admin" aria-label="Início do painel" className="flex min-h-10 items-center">
             <Logo compact />
           </Link>
           <Sheet open={open} onOpenChange={setOpen}>
