@@ -9,7 +9,8 @@ tests/e2e/reset-local.sh
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<PUBLISHABLE_KEY de `npx supabase status`> \
 NEXT_PUBLIC_SITE_URL=http://localhost:3000 npx next dev -p 3000
-BASE=http://localhost:3000 node tests/e2e/flow.js          # 32 verificações: auth, configuração, reserva, pagamento, estoque, financeiro, caixa, relatórios
+BASE=http://localhost:3000 node tests/e2e/flow.js          # 32 verificações
+BASE=http://localhost:3000 node tests/e2e/modules.js  # 34 verificações no celular (390 px): serviços, horários, folgas, bloqueios, clientes, agenda manual, liga/desliga — rodar após flow.js: auth, configuração, reserva, pagamento, estoque, financeiro, caixa, relatórios
 STATE=tests/e2e/.out/owner.json BASE=http://localhost:3000 PAGES="/,/admin,/admin/financeiro" node tests/e2e/responsive.js
 ```
 

@@ -40,6 +40,7 @@ export async function createAppointment(_: ActionState, fd: FormData): Promise<A
   const supabase = await ownerClient()
 
   let customerId = v.customer_id
+  let createdCustomerId: string | null = null
   if (!customerId) {
     const name = (v.new_name ?? "").replace(/\s+/g, " ")
     const phone = normalizePhone(v.new_phone ?? "")
@@ -47,9 +48,23 @@ export async function createAppointment(_: ActionState, fd: FormData): Promise<A
     if (name.length < 2) errors.new_name = "Informe o nome do cliente."
     if (!/^\d{10,11}$/.test(phone)) errors.new_phone = "Telefone com DDD (10 ou 11 dígitos)."
     if (Object.keys(errors).length) return fail("Selecione um cliente ou cadastre um novo.", errors)
-    const { data: c, error } = await supabase.from("customers").insert({ full_name: name, phone }).select("id").single()
-    if (error) return fail(dbMessage(error))
-    customerId = c.id
+    // Mesmo nome + telefone de um cadastro existente: reaproveita (mesmo critério do agendamento online).
+    const { data: existing } = await supabase
+      .from("customers")
+      .select("id")
+      .eq("phone", phone)
+      .ilike("full_name", name.replace(/[\\%_]/g, (m) => `\\${m}`))
+      .is("anonymized_at", null)
+      .limit(1)
+      .maybeSingle()
+    if (existing) {
+      customerId = existing.id
+    } else {
+      const { data: c, error } = await supabase.from("customers").insert({ full_name: name, phone }).select("id").single()
+      if (error) return fail(dbMessage(error))
+      customerId = c.id
+      createdCustomerId = c.id
+    }
   }
 
   const startsAt = localToISO(v.date, v.time)
@@ -63,7 +78,11 @@ export async function createAppointment(_: ActionState, fd: FormData): Promise<A
     source: "manual",
     notes: v.notes || null,
   })
-  if (error) return fail(dbMessage(error))
+  if (error) {
+    // Sem agendamento, o cadastro criado agora ficaria órfão (e duplicaria a cada nova tentativa).
+    if (createdCustomerId) await supabase.from("customers").delete().eq("id", createdCustomerId)
+    return fail(dbMessage(error))
+  }
   return done("Agendamento criado.")
 }
 
