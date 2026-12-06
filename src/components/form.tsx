@@ -86,3 +86,16 @@ export function FormMessage({ state }: { state: ActionState }) {
     </p>
   )
 }
+
+/** Checkbox nativo com rótulo (envia "on" quando marcado). */
+export function CheckField({ name, defaultChecked, label, hint }: { name: string; defaultChecked?: boolean; label: string; hint?: string }) {
+  return (
+    <label className="flex min-h-10 items-start gap-2.5 py-2 text-sm">
+      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="mt-0.5 size-4 shrink-0 accent-[#C6A15B]" />
+      <span>
+        {label}
+        {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
+      </span>
+    </label>
+  )
+}
