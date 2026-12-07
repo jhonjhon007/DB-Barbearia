@@ -1,6 +1,7 @@
 // Auditoria de navegação do site público: todo link e botão leva a algum lugar válido.
 // Rodar contra a pilha LOCAL com o conteúdo de demonstração (supabase/demo/seed-demo.sql) aplicado.
 // Uso: BASE=http://localhost:3000 node tests/e2e/navigation.js
+// Contra PRODUÇÃO use SKIP_BOOKING=1: percorre o agendamento até a revisão, mas não confirma (não grava nada).
 const { chromium } = require('playwright')
 const BASE = process.env.BASE || 'http://localhost:3000'
 const PAGES = ['/', '/agendar', '/privacidade']
@@ -75,6 +76,13 @@ const ok = (m) => console.log(`✔ ${++step}. ${m}`)
     await p.locator('input[type=checkbox]').check()
     await p.getByRole('button', { name: 'Continuar' }).click()
     await p.getByRole('heading', { name: 'Confira e confirme' }).waitFor()
+    if (process.env.SKIP_BOOKING) {
+      ok(`Agendamento no celular até a revisão (Corte + barba, ${slot}); confirmação não enviada (SKIP_BOOKING)`)
+      await ctx.close()
+      if (errors.length) throw new Error('Erros de página: ' + errors.join(' | '))
+      console.log(`\nNAVEGAÇÃO: ${step} verificações passaram`)
+      return
+    }
     await p.getByRole('button', { name: /Confirmar agendamento/ }).click()
     await p.getByRole('heading', { name: 'Agendamento recebido!' }).waitFor({ timeout: 15000 })
     const success = await p.$$eval('a[href]', (as) => as.map((a) => a.href))
