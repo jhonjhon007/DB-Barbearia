@@ -281,7 +281,7 @@ function Success({ done, minutes, shopName, address, shopPhone, name, topRef }: 
         {msg && <Button asChild><a href={msg} target="_blank" rel="noopener"><MessageCircle /> Avisar no WhatsApp</a></Button>}
         <Button asChild variant="outline"><a href={gcal} target="_blank" rel="noopener"><CalendarPlus /> Adicionar à agenda</a></Button>
       </div>
-      <Link href="/" className="text-sm text-muted-foreground underline-offset-4 hover:underline">Voltar ao site</Link>
+      <Link href="/" className="inline-flex min-h-10 items-center text-sm text-muted-foreground underline-offset-4 hover:underline">Voltar ao site</Link>
     </div>
   )
 }

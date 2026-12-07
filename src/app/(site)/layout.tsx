@@ -16,6 +16,14 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteHeader nav={nav} cta={cta} />
       <main id="conteudo">{children}</main>
       <SiteFooter site={site} />
+      {site.settings?.demo_mode && (
+        <>
+          <div aria-hidden className="h-16 sm:h-12" />
+          <div role="note" className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/30 bg-background/95 px-4 py-2.5 text-center text-xs leading-snug text-gold-light backdrop-blur-md sm:text-sm">
+            <strong className="font-semibold">Versão de demonstração.</strong> Serviços, preços e horários são exemplos e serão substituídos pelos oficiais.
+          </div>
+        </>
+      )}
     </>
   )
 }

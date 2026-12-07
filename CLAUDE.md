@@ -16,6 +16,8 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
 - Regras críticas ficam NO BANCO (valem para site e painel): conflito de horário (restrição de exclusão +
   advisory lock), bloqueios, receita automática sem duplicidade, caixa fechado, estoque sem saldo negativo,
   auditoria sem dados pessoais, trava do agendamento online (`set_booking_enabled` valida a prontidão).
+- A API do Supabase usa a extensão `safeupdate`: todo `DELETE`/`UPDATE` precisa de `WHERE` (use `where true` se for
+  intencionalmente total), inclusive dentro de funções chamadas via RPC.
 - Dinheiro em centavos (integer). Fuso: America/Sao_Paulo.
 - Após cada migration: regenerar `src/lib/database.types.ts`.
   Ajustes manuais a reaplicar depois de regenerar: `appointments.Insert` (campos preenchidos por gatilho opcionais),
@@ -32,11 +34,16 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
 
 ## Conteúdo
 - Nunca inventar serviços, preços, horários, depoimentos ou dados financeiros: as listas começam vazias.
+  Única exceção: o MODO DEMONSTRAÇÃO (`supabase/demo/seed-demo.sql`), usado para apresentar o site antes dos dados
+  reais. Cada linha de exemplo fica registrada em `private.demo_rows`; com `barbershop_settings.demo_mode = true` o site
+  mostra um aviso fixo de "Versão de demonstração"; o proprietário remove tudo em Configurações > Conteúdo de
+  demonstração (`public.clear_demo_content`). Depoimentos de exemplo nunca simulam clientes reais.
 - Identidade: preto e dourado (#08090B, #17191D, #C6A15B, #E5C989, #F4F4F2, #A1A1AA); Space Grotesk + Inter.
 
 ## Testes
 - SQL: `supabase/tests/business_rules.test.sql` (transação com rollback).
 - Ponta a ponta e responsividade: `tests/e2e/` contra a pilha Supabase LOCAL (`npx supabase start`); ver o README da pasta.
+  Navegação do site (todos os links/botões e um agendamento completo): `tests/e2e/navigation.js`, com o seed de demonstração.
   Nunca criar usuários de teste no projeto de produção: o gatilho de primeiro acesso só concede o papel se ainda
   não existir proprietário.
 - Antes de commitar: `npx tsc --noEmit`, `npx eslint src --max-warnings=0`, `npm run build`.

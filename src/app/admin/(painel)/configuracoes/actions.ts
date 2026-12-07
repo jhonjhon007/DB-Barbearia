@@ -95,3 +95,15 @@ export async function saveAccount(_: ActionState, fd: FormData): Promise<ActionS
   if (error) return fail(dbMessage(error))
   return done("Dados da conta salvos.")
 }
+
+export async function clearDemoContent(): Promise<ActionState> {
+  const supabase = await ownerClient()
+  const { data, error } = await supabase.rpc("clear_demo_content")
+  if (error) return fail(dbMessage(error))
+  const r = (data ?? {}) as { removed?: number; kept?: number }
+  return done(
+    `Conteúdo de demonstração removido (${r.removed ?? 0} itens).` +
+      (r.kept ? ` ${r.kept} item(ns) com histórico de agendamento foram mantidos e desativados.` : "") +
+      " Cadastre os dados reais e reative o agendamento online.",
+  )
+}

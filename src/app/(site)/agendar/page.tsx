@@ -13,13 +13,15 @@ export const metadata: Metadata = {
 export default async function AgendarPage() {
   const site = await loadSite()
   const catName = new Map(site.categories.map((c) => [c.id, c.name]))
+  // Mesma ordem da home: categorias pela ordem definida no painel, "Outros" por último (sort estável mantém a ordem dos serviços).
+  const catRank = (id: string | null) => (id ? site.categories.findIndex((c) => c.id === id) : site.categories.length)
   return (
     <div className="mx-auto min-h-[80svh] max-w-4xl px-4 pt-28 pb-20 sm:px-6">
       <p className="mb-3 text-xs font-medium tracking-[0.25em] text-gold uppercase">Agendamento online</p>
       <h1 className="mb-10 text-4xl font-semibold sm:text-5xl">Reserve seu horário</h1>
       {site.bookingActive && site.services.length > 0 ? (
         <Booking
-          services={site.services.map((s) => ({ id: s.id, name: s.name, description: s.description, price_cents: s.price_cents, duration_minutes: s.duration_minutes, category: s.category_id ? (catName.get(s.category_id) ?? null) : null }))}
+          services={[...site.services].sort((a, b) => catRank(a.category_id) - catRank(b.category_id)).map((s) => ({ id: s.id, name: s.name, description: s.description, price_cents: s.price_cents, duration_minutes: s.duration_minutes, category: s.category_id ? (catName.get(s.category_id) ?? null) : null }))}
           shopName={site.settings?.name ?? "DB Barbearia"}
           address={site.address}
           shopPhone={site.settings?.whatsapp ?? null}

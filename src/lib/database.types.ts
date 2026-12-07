@@ -184,6 +184,7 @@ export type Database = {
           booking_enabled: boolean
           buffer_minutes: number
           cancellation_policy: string | null
+          demo_mode: boolean
           city: string | null
           country: string | null
           description: string | null
@@ -214,6 +215,7 @@ export type Database = {
           booking_enabled?: boolean
           buffer_minutes?: number
           cancellation_policy?: string | null
+          demo_mode?: boolean
           city?: string | null
           country?: string | null
           description?: string | null
@@ -244,6 +246,7 @@ export type Database = {
           booking_enabled?: boolean
           buffer_minutes?: number
           cancellation_policy?: string | null
+          demo_mode?: boolean
           city?: string | null
           country?: string | null
           description?: string | null
@@ -965,6 +968,7 @@ export type Database = {
         Args: { p_movement_id: string; p_reason?: string }
         Returns: undefined
       }
+      clear_demo_content: { Args: Record<PropertyKey, never>; Returns: Json }
       close_cash_day: {
         Args: { p_date: string; p_notes?: string }
         Returns: Database["public"]["Tables"]["cash_closings"]["Row"]

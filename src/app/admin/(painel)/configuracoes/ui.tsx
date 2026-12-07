@@ -1,15 +1,15 @@
 "use client"
 
-import { CreditCard, Pencil, Plus, UserRound } from "lucide-react"
+import { CreditCard, Eraser, Pencil, Plus, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Field, SubmitButton, useActionFeedback, useToastAction } from "@/components/form"
-import { FormDialog } from "@/components/admin/ui"
+import { ConfirmAction, FormDialog } from "@/components/admin/ui"
 import { EmptyState, Pill } from "@/components/admin/status"
 import { ImageUpload } from "@/components/admin/image-upload"
 import type { Tables } from "@/lib/database.types"
-import { saveAccount, saveBookingPrefs, savePaymentMethod, saveProfessional } from "./actions"
+import { clearDemoContent, saveAccount, saveBookingPrefs, savePaymentMethod, saveProfessional } from "./actions"
 
 export function BookingPrefsForm({ s }: { s: Tables<"barbershop_settings"> }) {
   const [state, action] = useToastAction(saveBookingPrefs)
@@ -158,5 +158,28 @@ export function AccountForm({ fullName, email }: { fullName: string | null; emai
       </Field>
       <SubmitButton variant="outline">Salvar</SubmitButton>
     </form>
+  )
+}
+
+export function DemoContentPanel() {
+  return (
+    <div className="grid gap-3">
+      <p className="text-sm text-muted-foreground">
+        O site está exibindo <strong className="text-foreground">conteúdo de exemplo</strong> (serviços, preços, profissional, destaques e
+        modelos de depoimento) com um aviso para os visitantes. Quando tiver os dados reais, remova o exemplo e cadastre os
+        verdadeiros. Horários e regras de agendamento não são apagados: ajuste-os em Horários e logo acima.
+      </p>
+      <div>
+        <ConfirmAction
+          trigger={<Button variant="outline"><Eraser /> Remover conteúdo de demonstração</Button>}
+          title="Remover o conteúdo de demonstração?"
+          description="Serviços, categorias, profissional, destaques e depoimentos de exemplo serão apagados (os que já tiverem agendamentos ficam no histórico, desativados). O agendamento online será desligado até você cadastrar os serviços reais."
+          action={clearDemoContent}
+          fields={{}}
+          confirmLabel="Remover"
+          destructive
+        />
+      </div>
+    </div>
   )
 }

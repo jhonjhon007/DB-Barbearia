@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { getOwner } from "@/lib/auth"
 import { createClient } from "@/lib/supabase/server"
 import { parseReadiness } from "@/lib/readiness"
-import { AccountForm, BookingPrefsForm, PaymentMethodsPanel, ProfessionalsPanel } from "./ui"
+import { AccountForm, BookingPrefsForm, DemoContentPanel, PaymentMethodsPanel, ProfessionalsPanel } from "./ui"
 
 export const metadata: Metadata = { title: "Preferências" }
 
@@ -34,6 +34,11 @@ export default async function ConfiguracoesPage() {
     <>
       <PageHeader title="Preferências" description="Regras do agendamento online, profissional, pagamentos e conta." />
       <div className="grid gap-6">
+        {settings.data?.demo_mode && (
+          <Panel title="Conteúdo de demonstração" actions={<Pill tone="warning">Ativo</Pill>}>
+            <DemoContentPanel />
+          </Panel>
+        )}
         <div id="agendamento" className="grid scroll-mt-20 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <Panel title="Regras do agendamento" description="Usadas pelo site para calcular os horários disponíveis.">
             {settings.data && <BookingPrefsForm s={settings.data} />}

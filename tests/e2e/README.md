@@ -12,6 +12,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000 npx next dev -p 3000
 BASE=http://localhost:3000 node tests/e2e/flow.js          # 32 verificações
 BASE=http://localhost:3000 node tests/e2e/modules.js  # 34 verificações em 390 px (rodar após flow.js): serviços, horários, folgas, bloqueios, clientes, agenda manual, liga/desliga
 STATE=tests/e2e/.out/owner.json node tests/e2e/visual.js   # 17 páginas × 6 larguras: overflow, texto < 12 px, toque < 40 px no celular, erros
+node tests/e2e/navigation.js                                # links/botões de /, /agendar, /privacidade (390 e 1440 px) e agendamento completo; requer supabase/demo/seed-demo.sql aplicado
 STATE=tests/e2e/.out/owner.json BASE=http://localhost:3000 PAGES="/,/admin,/admin/financeiro" node tests/e2e/responsive.js
 ```
 

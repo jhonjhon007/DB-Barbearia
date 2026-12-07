@@ -352,6 +352,38 @@ set local role authenticated;
 select pg_temp.expect_error($q$select public.hook_before_user_created('{}')$q$, 'permission denied');
 reset role;
 
+-- 14. Modo demonstração: só o proprietário remove; serviço com histórico é apenas desativado
+do $$
+declare v_new uuid; v_hl uuid;
+begin
+  update public.services set active = true where id = (select v::uuid from t_ctx where k = 'svc');
+  insert into public.services (name, price_cents, duration_minutes) values ('Exemplo', 1000, 30) returning id into v_new;
+  insert into public.site_highlights (title) values ('Destaque exemplo') returning id into v_hl;
+  insert into private.demo_rows values ('services', (select v::uuid from t_ctx where k = 'svc')), ('services', v_new), ('site_highlights', v_hl);
+  update public.barbershop_settings set demo_mode = true;
+end $$;
+set local role anon;
+select pg_temp.expect_error('select public.clear_demo_content()', 'permission denied');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
+select pg_temp.expect_error('select public.clear_demo_content()', 'restrito ao proprietário');
+select pg_temp.expect_error('update public.barbershop_settings set demo_mode = false', 'permission denied');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', true);
+do $$
+declare r jsonb;
+begin
+  r := public.clear_demo_content();
+  assert (r ->> 'removed')::int = 2 and (r ->> 'kept')::int = 1, 'resultado inesperado: ' || r;
+  assert not exists (select 1 from public.services where name = 'Exemplo'), 'serviço de exemplo não removido';
+  assert not (select active from public.services where id = (select v::uuid from t_ctx where k = 'svc')), 'serviço com histórico deveria ficar inativo';
+  assert exists (select 1 from public.appointments where service_id = (select v::uuid from t_ctx where k = 'svc')), 'histórico perdido';
+  assert not exists (select 1 from public.site_highlights where title = 'Destaque exemplo');
+  assert (select not demo_mode and not booking_enabled from public.barbershop_settings), 'modo demonstração não encerrado';
+end $$;
+reset role;
+do $$ begin assert not exists (select 1 from private.demo_rows), 'registro de demonstração não limpo'; end $$;
+
 select 'TODOS OS TESTES PASSARAM' as resultado;
 rollback;
 
