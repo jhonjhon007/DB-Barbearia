@@ -27,10 +27,10 @@ export function LoginForm({ next }: { next?: string }) {
         Entrar
       </SubmitButton>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <button type="button" onClick={() => setReset(true)} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+        <button type="button" onClick={() => setReset(true)} className="inline-flex min-h-10 items-center text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           Esqueci a senha
         </button>
-        <Link href="/admin/primeiro-acesso" className="text-gold underline-offset-4 hover:underline">
+        <Link href="/admin/primeiro-acesso" className="inline-flex min-h-10 items-center text-gold underline-offset-4 hover:underline">
           Primeiro acesso
         </Link>
       </div>
@@ -68,7 +68,7 @@ function ResetForm({ onBack }: { onBack: () => void }) {
           </SubmitButton>
         </form>
       )}
-      <button type="button" onClick={onBack} className="text-sm text-muted-foreground hover:text-foreground">
+      <button type="button" onClick={onBack} className="inline-flex min-h-10 items-center justify-center text-sm text-muted-foreground hover:text-foreground">
         ← Voltar ao login
       </button>
     </div>
