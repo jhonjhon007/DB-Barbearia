@@ -41,6 +41,10 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
   mostra um aviso fixo de "Versão de demonstração"; o proprietário remove tudo em Configurações > Conteúdo de
   demonstração (`public.clear_demo_content`). Depoimentos de exemplo nunca simulam clientes reais.
   Em modo demonstração as páginas do site saem com `noindex` (preços de exemplo não vão para buscadores).
+- Capa da home: o logotipo é o protagonista (sem foto de fundo). Logo após a capa vem o Portfólio: a foto de menor
+  `sort_order` da galeria fica em destaque. `hero_image_path` virou só a imagem de compartilhamento (vazio = imagem com o logotipo).
+- Movimento: entrada da capa por CSS (`.db-intro*`) e revelação ao rolar com `data-reveal` + `RevealOnScroll`
+  (sem JS tudo fica visível; "reduzir movimento" desliga). Sem bibliotecas de animação.
 - Logotipo oficial: `public/brand/db-monograma.png` (arquivo original; só o fundo branco externo ao círculo ficou
   transparente). Favicon, ícones e imagem de compartilhamento em `src/app/` derivam dele. Nunca redesenhar, recolorir ou
   aplicar efeitos. O proprietário pode trocar a marca em Painel > Site (`barbershop_settings.logo_path`), sem código.

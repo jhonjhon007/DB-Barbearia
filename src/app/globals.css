@@ -106,3 +106,47 @@
     background: linear-gradient(90deg, transparent, #c6a15b, transparent);
   }
 }
+
+/* ===== Movimento do site público (discreto; desligado com "reduzir movimento") ===== */
+@keyframes db-rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes db-logo-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes db-ring-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes db-scroll-cue {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrada da capa: o conteúdo já vem no HTML; só a opacidade/posição animam (sem tela de carregamento). */
+  .db-intro { animation: db-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--intro-delay, 0ms); }
+  .db-intro-logo { animation: db-logo-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .db-intro-ring { animation: db-ring-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: 150ms; }
+  .db-scroll-cue { animation: db-scroll-cue 2.2s ease-in-out infinite; }
+
+  /* Revelação ao rolar (ativada por RevealOnScroll; sem JS tudo fica visível) */
+  html[data-reveal-on] [data-reveal] {
+    transition: opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms),
+      transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+  }
+  html[data-reveal-on] [data-reveal]:not([data-shown]) { opacity: 0; transform: translate3d(0, 22px, 0); }
+  html[data-reveal-on] [data-reveal="fade"]:not([data-shown]) { transform: none; }
+  html[data-reveal-on] [data-reveal="zoom"]:not([data-shown]) { transform: scale(0.97); }
+
+  /* Resposta dos botões do site: leve elevação ao passar o mouse, compressão ao tocar */
+  .site-shell [data-slot="button"] { transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease, background-color 0.2s ease, border-color 0.2s ease; }
+  .site-shell [data-slot="button"]:active { transform: translateY(0) scale(0.98); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .site-shell [data-slot="button"]:hover { transform: translateY(-2px); }
+  .site-shell [data-slot="button"][data-variant="default"]:hover { box-shadow: 0 12px 30px -12px rgb(198 161 91 / 0.65); }
+  .site-shell [data-slot="button"][data-variant="outline"]:hover { border-color: rgb(198 161 91 / 0.5); }
+}

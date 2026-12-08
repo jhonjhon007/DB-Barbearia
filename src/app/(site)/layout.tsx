@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/site/footer"
 import { SiteHeader, type NavItem } from "@/components/site/header"
+import { RevealOnScroll } from "@/components/site/reveal"
 import type { Metadata } from "next"
 import { loadSite } from "@/lib/queries/site"
 
@@ -12,14 +13,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const site = await loadSite()
   const nav: NavItem[] = [
+    site.gallery.length > 0 && { href: "/#trabalhos", label: "Trabalhos" },
     site.services.length > 0 && { href: "/#servicos", label: "Serviços" },
     (site.settings?.about_text || site.professionals.length > 0) && { href: "/#sobre", label: "Sobre" },
-    site.gallery.length > 0 && { href: "/#galeria", label: "Galeria" },
     { href: "/#contato", label: "Contato" },
   ].filter(Boolean) as NavItem[]
-  const cta = site.bookingActive ? { href: "/agendar", label: "Agendar horário" } : site.whatsapp ? { href: site.whatsapp, label: "Chamar no WhatsApp", external: true } : null
+  const cta = site.bookingActive ? { href: "/agendar", label: "Agendar meu horário" } : site.whatsapp ? { href: site.whatsapp, label: "Agendar meu horário", external: true } : null
   return (
-    <>
+    <div className="site-shell">
+      <RevealOnScroll />
       <SiteHeader nav={nav} cta={cta} logo={site.logo} />
       <main id="conteudo">{children}</main>
       <SiteFooter site={site} />
@@ -31,6 +33,6 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
           </div>
         </>
       )}
-    </>
+    </div>
   )
 }

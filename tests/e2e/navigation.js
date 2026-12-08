@@ -41,19 +41,45 @@ const ok = (m) => console.log(`✔ ${++step}. ${m}`)
 
       // Menu e âncoras da home
       await page.goto(BASE + '/', { waitUntil: 'networkidle' })
-      for (const label of ['Serviços', 'Sobre', 'Contato']) {
+      for (const label of ['Trabalhos', 'Serviços', 'Sobre', 'Contato']) {
         if (width < 768) await page.getByRole('button', { name: /abrir menu|menu/i }).click()
         await page.getByRole('link', { name: label, exact: true }).first().click()
         await page.waitForTimeout(700)
-        const id = { Serviços: 'servicos', Sobre: 'sobre', Contato: 'contato' }[label]
+        const id = { Trabalhos: 'trabalhos', Serviços: 'servicos', Sobre: 'sobre', Contato: 'contato' }[label]
         const top = await page.$eval(`#${id}`, (el) => el.getBoundingClientRect().top)
         if (top < -5 || top > 200) throw new Error(`${width}px menu "${label}" não levou à seção (top=${top})`)
       }
-      ok(`${width}px menu leva a Serviços, Sobre e Contato${width < 768 ? ' (menu do celular abre e fecha)' : ''}`)
-      await page.getByRole('link', { name: 'Ver serviços' }).first().click().catch(() => {})
-      await page.getByRole('link', { name: /Agendar horário/ }).first().click()
+      ok(`${width}px menu leva a Trabalhos, Serviços, Sobre e Contato${width < 768 ? ' (menu do celular abre e fecha)' : ''}`)
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.getByRole('link', { name: /Conhecer nossos trabalhos/ }).click()
+      await page.waitForTimeout(700)
+      const ptop = await page.$eval('#trabalhos', (el) => el.getBoundingClientRect().top)
+      if (ptop < -5 || ptop > 200) throw new Error(`${width}px "Conhecer nossos trabalhos" não levou ao portfólio (top=${ptop})`)
+      await page.getByRole('main').getByRole('link', { name: /Agendar meu horário/ }).first().click()
       await page.waitForURL('**/agendar')
-      ok(`${width}px botão "Agendar horário" abre o agendamento`)
+      ok(`${width}px capa: "Conhecer nossos trabalhos" leva ao portfólio e "Agendar meu horário" abre o agendamento`)
+      await ctx.close()
+    }
+
+    // Portfólio: ampliação das fotos (abre, navega com a seta, fecha com Esc)
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
+      const page = await ctx.newPage()
+      page.on('pageerror', (e) => errors.push(e.message))
+      await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+      const photos = page.locator('#trabalhos button[aria-label^="Ampliar"]')
+      const n = await photos.count()
+      if (n) {
+        await photos.first().click()
+        await page.locator('dialog[open]').waitFor()
+        const first = await page.locator('dialog[open] p').first().textContent()
+        await page.keyboard.press('ArrowRight')
+        const second = await page.locator('dialog[open] p').first().textContent()
+        if (first === second) throw new Error('Seta não avançou a foto ampliada')
+        await page.keyboard.press('Escape')
+        if (await page.locator('dialog[open]').count()) throw new Error('Esc não fechou a foto ampliada')
+        ok(`Portfólio: ${n} fotos; ampliação abre, avança com a seta e fecha com Esc`)
+      }
       await ctx.close()
     }
 

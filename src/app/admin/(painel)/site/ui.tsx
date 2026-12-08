@@ -67,7 +67,7 @@ export function SettingsForm({ s }: { s: Tables<"barbershop_settings"> }) {
                 <Input id="positioning" name="positioning" defaultValue={s.positioning ?? ""} maxLength={120} />
               </Field>
             </div>
-            <Field label="Título da capa" name="hero_title" error={e.hero_title} hint="Vazio = usa o slogan.">
+            <Field label="Título da capa" name="hero_title" error={e.hero_title} hint="Vazio = usa o nome da barbearia.">
               <Input id="hero_title" name="hero_title" defaultValue={s.hero_title ?? ""} maxLength={120} />
             </Field>
             <Field label="Subtítulo da capa" name="hero_subtitle" error={e.hero_subtitle}>
@@ -81,7 +81,7 @@ export function SettingsForm({ s }: { s: Tables<"barbershop_settings"> }) {
             <Field label="Logotipo" hint="Arquivo original da marca (PNG ou WEBP, até 5 MB). Vazio = logotipo oficial já instalado no site.">
               <ImageUpload name="logo_path" folder="marca" defaultPath={s.logo_path} aspect="aspect-square" />
             </Field>
-            <Field label="Imagem da capa" hint="Foto real de um trabalho da barbearia, até 5 MB.">
+            <Field label="Imagem de compartilhamento (opcional)" hint="Aparece quando o link do site é enviado no WhatsApp e redes sociais. Vazio = usa o logotipo. Até 5 MB.">
               <ImageUpload name="hero_image_path" folder="site" defaultPath={s.hero_image_path} aspect="aspect-[4/5]" />
             </Field>
           </div>
@@ -218,7 +218,7 @@ export function GalleryPanel({ items }: { items: Tables<"gallery_images">[] }) {
   return (
     <Panel
       title="Galeria"
-      description="Fotos reais de cortes e do ambiente."
+      description="Fotos reais de cortes. A foto de menor ordem aparece em destaque no Portfólio, logo após a capa."
       actions={<FormDialog trigger={<Button size="sm" variant="outline"><Plus /> Adicionar foto</Button>} title="Nova foto" action={saveGalleryImage} onSuccess={reload}>{fields()}</FormDialog>}
     >
       {items.length === 0 ? (

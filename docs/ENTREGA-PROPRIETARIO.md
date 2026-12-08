@@ -19,7 +19,7 @@ Funciona no celular. Salve o endereço na tela inicial do celular para abrir com
 | 3 | **Serviços** | Cadastre cada serviço com **preço** e **duração** reais (ex.: Corte, 40 min, R$ 45,00). Use categorias para organizar. |
 | 4 | **Configurações › Horários e bloqueios** | **Funcionamento semanal**, **Intervalos e almoço**, **Folgas, feriados e horários especiais** e **Bloqueios de agenda**. |
 | 5 | **Configurações › Preferências › Regras do agendamento** | Defina intervalo entre horários, antecedência mínima, até quantos dias à frente o cliente pode marcar e quantos agendamentos em aberto cada telefone pode ter. |
-| 6 | **Configurações › Site e conteúdo** | Textos da página, logotipo, foto da capa, galeria de trabalhos, destaques e depoimentos (publique depoimentos só com autorização do cliente). |
+| 6 | **Configurações › Site e conteúdo** | Textos da página, logotipo, galeria de trabalhos (a foto com a menor **Ordem** aparece em destaque no Portfólio), imagem de compartilhamento, destaques e depoimentos (publique depoimentos só com autorização do cliente). |
 | 7 | **Configurações › Preferências › Status no site** | Clique em **Ativar agendamento online**. O sistema só libera quando os passos 2 a 5 estiverem completos; até lá o site oferece o WhatsApp. |
 
 ## 3. No dia a dia

@@ -4,18 +4,41 @@ Projeto Supabase `db-barbearia` (ref `pijzeapyunqicibjxxjj`). Tudo abaixo já fo
 **local** com `supabase/config.jsonc` (mesmos valores) e `tests/e2e/auth.js` (22 verificações).
 Nenhum passo deste guia foi aplicado em produção sem aprovação do proprietário.
 
-## Situação em 08/12/2026
+## Situação em 08/12/2026 (aplicado via Management API, com autorização do responsável)
 
 | Item | Estado |
 |------|--------|
-| Migration `auth_signup_gate` (função do hook) | Aplicada em produção |
-| E-mail autorizado (`private.bootstrap`) | `jonathan.jpba@gmail.com` |
-| Usuário proprietário | Criado pelo painel do Supabase (Add user, Auto Confirm); papel `owner`; senha definitiva ainda não definida (o painel exige a troca no 1º login) |
-| Site URL / Redirect URLs | **Pendente** (passo 2) — endereço atual: `https://db-barbearia-sepia.vercel.app` |
-| Hook Before User Created | **Pendente** (passo 4) |
-| Desligar "Allow new users to sign up" | **Recomendado agora** (passo 9): o proprietário já existe |
-| Política de senha, templates, aviso de troca de senha | **Pendentes** (passos 3, 5, 6) |
-| SMTP próprio | **Pendente**: sem ele, "Esqueci a senha" provavelmente não entrega para o e-mail do proprietário |
+| Migration `auth_signup_gate` (função do hook) | Aplicada |
+| E-mail autorizado (`private.bootstrap`) | `jonathan.jpba@gmail.com` (provisório até a entrega ao Daniel) |
+| Usuário proprietário | Existe, confirmado, papel `owner`; o painel exige trocar a senha provisória no 1º login |
+| Site URL | `https://db-barbearia-sepia.vercel.app` |
+| Redirect URLs | `https://db-barbearia-sepia.vercel.app/auth/callback`, `https://db-barbearia-*-jonathanjpba-5639s-projects.vercel.app/**`, `http://localhost:3000/auth/callback` |
+| Hook Before User Created | **Ligado** (`pg-functions://postgres/public/hook_before_user_created`) |
+| "Allow new users to sign up" | **Desligado** (login, recuperação e troca de senha continuam funcionando) |
+| Política de senha | Mínimo 10, letras e números; troca de senha exige login recente |
+| SMTP próprio (Brevo) | **Pendente**: a chave SMTP só é gerada no painel do Brevo (ver abaixo) |
+| Modelos de e-mail pt-BR + aviso de senha alterada | **Pendentes**: no plano Free o Supabase só permite editar modelos com SMTP próprio. Aplicar logo após o SMTP |
+
+Backup da configuração anterior: guardado fora do repositório (valores padrão do Supabase: Site URL `http://localhost:3000`,
+sem Redirect URLs, cadastro aberto, senha mínima 6, hook desligado).
+
+### Configurar o SMTP do Brevo (gratuito, 300 e-mails/dia)
+
+1. Brevo → menu do perfil → **SMTP & API** → aba **SMTP** → **Generate a new SMTP key** (nome: `supabase-db-barbearia`). Copie a chave.
+2. Supabase → projeto `db-barbearia` → **Authentication → Emails → SMTP Settings** → **Enable custom SMTP**:
+   - Sender email: `jonathanpintobarbosa@gmail.com` (remetente já verificado no Brevo) · Sender name: `DB Barbearia`
+   - Host: `smtp-relay.brevo.com` · Port: `587` · Username: login SMTP mostrado na mesma tela do Brevo · Password: a chave do passo 1
+   - Minimum interval between emails: 60 s
+3. Salve. Em seguida o responsável técnico aplica os modelos de `supabase/templates/` (o JSON é montado a partir dos arquivos).
+
+Observação: remetente `@gmail.com` enviado por terceiros pode cair no spam. Com domínio próprio, verifique o domínio no
+Brevo (SPF/DKIM) e troque o remetente.
+
+### Acesso de emergência (se a senha for perdida e o e-mail não chegar)
+
+- Supabase → Authentication → Users → usuário → **Send password recovery** (precisa do SMTP), ou
+- O responsável técnico define uma senha provisória pela API administrativa (chave secreta, nunca no código) e o painel
+  obriga a troca no próximo login.
 
 ## Como o primeiro acesso funciona
 
