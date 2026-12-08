@@ -120,6 +120,24 @@
   from { opacity: 0; transform: scale(0.9); }
   to { opacity: 1; transform: none; }
 }
+@keyframes db-step-in {
+  from { opacity: 0; transform: translate3d(14px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes db-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes db-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes db-shake {
+  0%, 100% { transform: none; }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
 @keyframes db-scroll-cue {
   0%, 100% { transform: translateY(0); opacity: 0.5; }
   50% { transform: translateY(6px); opacity: 1; }
@@ -131,6 +149,21 @@
   .db-intro-logo { animation: db-logo-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .db-intro-ring { animation: db-ring-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: 150ms; }
   .db-scroll-cue { animation: db-scroll-cue 2.2s ease-in-out infinite; }
+
+  /* Agendamento e painel */
+  .db-step { animation: db-step-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .db-page { animation: db-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .db-fade { animation: db-fade-in 0.3s ease both; }
+  .db-pop { animation: db-pop 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: 120ms; }
+  .db-shake { animation: db-shake 0.4s ease both; }
+  .db-stagger > * { animation: db-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .db-stagger > :nth-child(2) { animation-delay: 60ms; }
+  .db-stagger > :nth-child(3) { animation-delay: 120ms; }
+  .db-stagger > :nth-child(4) { animation-delay: 180ms; }
+  .db-stagger > :nth-child(5) { animation-delay: 240ms; }
+  .db-stagger > :nth-child(6) { animation-delay: 300ms; }
+  /* Resposta ao toque em todos os botões (site e painel) */
+  [data-slot="button"]:not(:disabled):active { transform: scale(0.98); }
 
   /* Revelação ao rolar (ativada por RevealOnScroll; sem JS tudo fica visível) */
   html[data-reveal-on] [data-reveal] {
@@ -149,4 +182,17 @@
   .site-shell [data-slot="button"]:hover { transform: translateY(-2px); }
   .site-shell [data-slot="button"][data-variant="default"]:hover { box-shadow: 0 12px 30px -12px rgb(198 161 91 / 0.65); }
   .site-shell [data-slot="button"][data-variant="outline"]:hover { border-color: rgb(198 161 91 / 0.5); }
+}
+
+/* Preferência do sistema "reduzir movimento": nenhuma animação/transição perceptível em todo o sistema
+   (inclui modais, menus e a barra lateral do celular). O conteúdo continua visível normalmente. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }

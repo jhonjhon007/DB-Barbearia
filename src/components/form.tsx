@@ -88,7 +88,7 @@ export function Field({
       </Label>
       {children}
       {error ? (
-        <p className="text-xs text-destructive" role="alert">
+        <p className="db-fade text-xs text-destructive" role="alert">
           {error}
         </p>
       ) : hint ? (
@@ -136,7 +136,7 @@ export function useActionFeedback(state: ActionState, onSuccess?: () => void) {
 export function FormMessage({ state }: { state: ActionState }) {
   if (!state.message || state.ok) return null
   return (
-    <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+    <p role="alert" className="db-shake rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
       {state.message}
     </p>
   )

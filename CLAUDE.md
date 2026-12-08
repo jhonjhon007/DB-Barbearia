@@ -9,6 +9,11 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
 - Hospedagem: Vercel, time `team_Fn3Ygi2exvHvWmpiTfQPacrm`, projeto `db-barbearia` (`prj_NII3BPOAg4BBt0qvUDDDrE5AK1Tu`),
   funções em `gru1` (mesma região do banco), endereço `https://db-barbearia-sepia.vercel.app`. Variáveis: só as três
   `NEXT_PUBLIC_*` (URL, chave publishable, SITE_URL). O plano Hobby é só para uso não comercial; usar Pro antes do lançamento público.
+- Ambiente de DEMONSTRAÇÃO (apresentação comercial), isolado da produção: projeto Supabase `db-barbearia-demo`
+  (ref `lqapeowrgpmgvjfqipbf`, sa-east-1, plano Free) com as mesmas migrations, o seed de demonstração, as 4 fotos e o
+  agendamento ligado; usuário `demo@dbbarbearia.test` (papel owner só nesse projeto). Na Vercel, a branch `demo` usa
+  variáveis de preview exclusivas da branch apontando para esse projeto. Nunca apontar a branch demo para a produção
+  nem copiar dados de um projeto para o outro.
 - O banco Neon antigo (`barbearia-db`) NÃO é usado por este projeto e não deve ser alterado.
 
 ## Banco

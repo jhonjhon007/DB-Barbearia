@@ -92,7 +92,7 @@ export function Booking({ services, shopName, address, shopPhone, policy, logo }
       <ol className="mb-8 grid grid-cols-5 gap-1.5" aria-label="Etapas">
         {STEPS.map((label, i) => (
           <li key={label} className="grid gap-2" aria-current={i === step ? "step" : undefined}>
-            <span className={cn("h-1 rounded-full", i <= step ? "bg-gold" : "bg-muted")} />
+            <span className={cn("h-1 rounded-full transition-colors duration-500", i <= step ? "bg-gold" : "bg-muted")} />
             <span className={cn("hidden text-xs sm:block", i === step ? "text-foreground" : "text-muted-foreground")}>{label}</span>
           </li>
         ))}
@@ -109,11 +109,11 @@ export function Booking({ services, shopName, address, shopPhone, policy, logo }
       )}
 
       {error && (
-        <p role="alert" className="mb-5 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">{error.message}</p>
+        <p role="alert" className="db-shake mb-5 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">{error.message}</p>
       )}
 
       {step === 0 && (
-        <div className="grid gap-8">
+        <div className="db-step grid gap-8">
           <h2 className="text-2xl font-semibold">Escolha o serviço</h2>
           {Object.entries(grouped).map(([cat, list]) => (
             <div key={cat} className="grid gap-3">
@@ -138,7 +138,7 @@ export function Booking({ services, shopName, address, shopPhone, policy, logo }
       )}
 
       {step === 1 && (
-        <div className="grid gap-5">
+        <div className="db-step grid gap-5">
           <h2 className="text-2xl font-semibold">Escolha a data</h2>
           {days === null ? (
             <Loading />
@@ -164,7 +164,7 @@ export function Booking({ services, shopName, address, shopPhone, policy, logo }
       )}
 
       {step === 2 && (
-        <div className="grid gap-5">
+        <div className="db-step grid gap-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold">Escolha o horário</h2>
             <Button variant="ghost" size="sm" onClick={refreshSlots} disabled={pending}><RefreshCw className={pending ? "animate-spin" : ""} /> Atualizar</Button>
@@ -188,7 +188,7 @@ export function Booking({ services, shopName, address, shopPhone, policy, logo }
       )}
 
       {step === 3 && (
-        <form onSubmit={submitData} className="grid max-w-md gap-5" noValidate>
+        <form onSubmit={submitData} className="db-step grid max-w-md gap-5" noValidate>
           <h2 className="text-2xl font-semibold">Seus dados</h2>
           <div className="grid gap-2">
             <Label htmlFor="bk-name">Nome completo</Label>
@@ -208,7 +208,7 @@ export function Booking({ services, shopName, address, shopPhone, policy, logo }
       )}
 
       {step === 4 && service && day && slot && (
-        <form onSubmit={confirm} className="grid max-w-md gap-5">
+        <form onSubmit={confirm} className="db-step grid max-w-md gap-5">
           <h2 className="text-2xl font-semibold">Confira e confirme</h2>
           <dl className="grid gap-3 rounded-xl border border-border bg-card p-5 text-sm">
             <Row k="Serviço" v={service.name} />
@@ -243,7 +243,7 @@ function Row({ k, v }: { k: string; v: React.ReactNode }) {
 
 function Loading() {
   return (
-    <p className="flex items-center gap-2 py-8 text-sm text-muted-foreground" role="status">
+    <p className="db-fade flex items-center gap-2 py-8 text-sm text-muted-foreground" role="status">
       <Loader2 className="size-4 animate-spin" /> Buscando disponibilidade…
     </p>
   )
@@ -268,10 +268,10 @@ function Success({ done, minutes, shopName, address, shopPhone, name, topRef, lo
   const gcal = `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: "TEMPLATE", text: `${done.serviceName} · ${shopName}`, dates: `${z(new Date(done.startsAt))}/${z(end)}`, location: address, details: "Agendado pelo site." })}`
   const msg = whatsappLink(shopPhone, `Olá! Sou ${name.split(" ")[0]} e agendei pelo site: ${done.serviceName}, ${when}.`)
   return (
-    <div ref={topRef} className="grid max-w-lg scroll-mt-24 justify-items-start gap-5">
+    <div ref={topRef} className="db-stagger grid max-w-lg scroll-mt-24 justify-items-start gap-5">
       <div className="flex items-center gap-3">
         <Logo compact src={logo} size={56} />
-        <span className="grid size-14 place-items-center rounded-full border border-gold/40 bg-gold/10 text-gold"><Check className="size-7" /></span>
+        <span className="db-pop grid size-14 place-items-center rounded-full border border-gold/40 bg-gold/10 text-gold"><Check className="size-7" /></span>
       </div>
       <div>
         <h2 className="text-3xl font-semibold">Agendamento recebido!</h2>

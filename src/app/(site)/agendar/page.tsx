@@ -17,8 +17,8 @@ export default async function AgendarPage() {
   const catRank = (id: string | null) => (id ? site.categories.findIndex((c) => c.id === id) : site.categories.length)
   return (
     <div className="mx-auto min-h-[80svh] max-w-4xl px-4 pt-28 pb-20 sm:px-6">
-      <p className="mb-3 text-xs font-medium tracking-[0.25em] text-gold uppercase">Agendamento online</p>
-      <h1 className="mb-10 text-4xl font-semibold sm:text-5xl">Reserve seu horário</h1>
+      <p className="db-intro mb-3 text-xs font-medium tracking-[0.25em] text-gold uppercase">Agendamento online</p>
+      <h1 className="db-intro mb-10 text-4xl font-semibold sm:text-5xl" style={{ "--intro-delay": "100ms" } as React.CSSProperties}>Reserve seu horário</h1>
       {site.bookingActive && site.services.length > 0 ? (
         <Booking
           services={[...site.services].sort((a, b) => catRank(a.category_id) - catRank(b.category_id)).map((s) => ({ id: s.id, name: s.name, description: s.description, price_cents: s.price_cents, duration_minutes: s.duration_minutes, category: s.category_id ? (catName.get(s.category_id) ?? null) : null }))}
@@ -29,7 +29,7 @@ export default async function AgendarPage() {
           logo={site.logo}
         />
       ) : (
-        <div className="grid max-w-lg justify-items-start gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8">
+        <div className="db-intro grid max-w-lg justify-items-start gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8" style={{ "--intro-delay": "200ms" } as React.CSSProperties}>
           <CalendarClock className="size-8 text-gold" />
           <h2 className="text-2xl font-semibold">Agendamento online em breve</h2>
           <p className="text-muted-foreground">Enquanto isso, agende diretamente com a barbearia pelo WhatsApp.</p>

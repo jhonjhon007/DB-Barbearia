@@ -26,8 +26,9 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
-                  active ? "bg-gold/12 font-medium text-gold-light" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  "relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-[background-color,color,padding] duration-200",
+                  "before:absolute before:top-2 before:bottom-2 before:left-0 before:w-0.5 before:origin-center before:rounded-full before:bg-gold before:transition-transform before:duration-300",
+                  active ? "bg-gold/12 font-medium text-gold-light before:scale-y-100" : "text-muted-foreground before:scale-y-0 hover:bg-accent hover:pl-4 hover:text-foreground",
                 )}
               >
                 <item.icon className={cn("size-4", active ? "text-gold" : "")} />

@@ -50,7 +50,7 @@ export function Panel({ title, description, actions, children, className }: { ti
 
 export function Stat({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: string; tone?: "gold" | "success" | "danger" }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-xl border border-border bg-card p-4 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-gold/30">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("mt-1.5 font-heading text-xl font-semibold tabular-nums sm:text-2xl", tone === "gold" && "text-gold-light", tone === "success" && "text-success", tone === "danger" && "text-destructive")}>{value}</p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}

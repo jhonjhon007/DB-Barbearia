@@ -58,7 +58,7 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="db-stagger mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Hoje" value={list.length} hint={pendingToday ? `${pendingToday} aguardando confirmação` : "agendamento(s)"} />
         <Stat label="Recebido no mês" value={money(s.received_cents)} tone="gold" />
         <Stat label="Previsto (a receber)" value={money(s.forecast_cents)} hint="atendimentos do mês ainda sem pagamento" />
