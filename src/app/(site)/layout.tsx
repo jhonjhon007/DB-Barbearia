@@ -1,6 +1,13 @@
 import { SiteFooter } from "@/components/site/footer"
 import { SiteHeader, type NavItem } from "@/components/site/header"
+import type { Metadata } from "next"
 import { loadSite } from "@/lib/queries/site"
+
+// Conteúdo de demonstração não deve ser indexado (preços de exemplo no Google). Volta a indexar ao remover a demonstração.
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await loadSite()
+  return site.settings?.demo_mode ? { robots: { index: false, follow: true } } : {}
+}
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const site = await loadSite()

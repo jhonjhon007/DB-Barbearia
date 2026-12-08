@@ -6,7 +6,9 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
 - Next.js 16 (App Router, `src/`), React 19, TypeScript, Tailwind CSS v4, lucide-react, Zod.
   Antes de escrever código Next, ler `node_modules/next/dist/docs/` (há mudanças: `middleware` virou `proxy.ts`).
 - Supabase (Postgres 17, Auth, Storage) — projeto `db-barbearia`, ref `pijzeapyunqicibjxxjj`, região sa-east-1.
-- Hospedagem: Vercel (o plano Hobby é só para uso não comercial; usar Pro antes do lançamento público).
+- Hospedagem: Vercel, time `team_Fn3Ygi2exvHvWmpiTfQPacrm`, projeto `db-barbearia` (`prj_NII3BPOAg4BBt0qvUDDDrE5AK1Tu`),
+  funções em `gru1` (mesma região do banco), endereço `https://db-barbearia-sepia.vercel.app`. Variáveis: só as três
+  `NEXT_PUBLIC_*` (URL, chave publishable, SITE_URL). O plano Hobby é só para uso não comercial; usar Pro antes do lançamento público.
 - O banco Neon antigo (`barbearia-db`) NÃO é usado por este projeto e não deve ser alterado.
 
 ## Banco
@@ -38,6 +40,7 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
   reais. Cada linha de exemplo fica registrada em `private.demo_rows`; com `barbershop_settings.demo_mode = true` o site
   mostra um aviso fixo de "Versão de demonstração"; o proprietário remove tudo em Configurações > Conteúdo de
   demonstração (`public.clear_demo_content`). Depoimentos de exemplo nunca simulam clientes reais.
+  Em modo demonstração as páginas do site saem com `noindex` (preços de exemplo não vão para buscadores).
 - Identidade: preto e dourado (#08090B, #17191D, #C6A15B, #E5C989, #F4F4F2, #A1A1AA); Space Grotesk + Inter.
 
 ## Testes
