@@ -16,8 +16,8 @@ Nenhum passo deste guia foi aplicado em produção sem aprovação do proprietá
 | Hook Before User Created | **Ligado** (`pg-functions://postgres/public/hook_before_user_created`) |
 | "Allow new users to sign up" | **Desligado** (login, recuperação e troca de senha continuam funcionando) |
 | Política de senha | Mínimo 10, letras e números; troca de senha exige login recente |
-| SMTP próprio (Brevo) | **Pendente**: a chave SMTP só é gerada no painel do Brevo (ver abaixo) |
-| Modelos de e-mail pt-BR + aviso de senha alterada | **Pendentes**: no plano Free o Supabase só permite editar modelos com SMTP próprio. Aplicar logo após o SMTP |
+| SMTP próprio (Brevo) | Host/porta/remetente configurados; usuário corrigido para o login de relay do Brevo (`…@smtp-brevo.com`) em 08/12. **Pendente**: a senha salva é recusada pelo Brevo (`535 Authentication failed`) — gerar uma **chave SMTP** (`xsmtpsib-…`, não a chave de API nem a senha da conta) e colar no Supabase |
+| Modelos de e-mail pt-BR + aviso de senha alterada | **Aplicados** em 08/12 via Management API (conferidos campo a campo; links com `token_hash` → `/auth/callback`) |
 
 Backup da configuração anterior: guardado fora do repositório (valores padrão do Supabase: Site URL `http://localhost:3000`,
 sem Redirect URLs, cadastro aberto, senha mínima 6, hook desligado).
@@ -27,7 +27,8 @@ sem Redirect URLs, cadastro aberto, senha mínima 6, hook desligado).
 1. Brevo → menu do perfil → **SMTP & API** → aba **SMTP** → **Generate a new SMTP key** (nome: `supabase-db-barbearia`). Copie a chave.
 2. Supabase → projeto `db-barbearia` → **Authentication → Emails → SMTP Settings** → **Enable custom SMTP**:
    - Sender email: `jonathanpintobarbosa@gmail.com` (remetente já verificado no Brevo) · Sender name: `DB Barbearia`
-   - Host: `smtp-relay.brevo.com` · Port: `587` · Username: login SMTP mostrado na mesma tela do Brevo · Password: a chave do passo 1
+   - Host: `smtp-relay.brevo.com` · Port: `587` · Username: login SMTP mostrado na mesma tela do Brevo (formato `xxxxxxx@smtp-brevo.com`, não o seu e-mail) · Password: a chave do passo 1 (começa com `xsmtpsib-`)
+   - Teste: Painel → login → "Esqueci a senha". Se o e-mail não chegar, Supabase → Logs → Auth mostra o motivo (`535` = usuário/chave SMTP errados)
    - Minimum interval between emails: 60 s
 3. Salve. Em seguida o responsável técnico aplica os modelos de `supabase/templates/` (o JSON é montado a partir dos arquivos).
 

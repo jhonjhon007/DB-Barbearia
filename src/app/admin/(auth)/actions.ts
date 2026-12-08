@@ -89,6 +89,9 @@ export async function setPassword(_: ActionState, formData: FormData): Promise<A
   if (error) {
     if (error.code === "same_password") return fail("A nova senha deve ser diferente da atual.")
     if (error.code === "weak_password") return fail("Senha fraca. Use uma combinação mais forte.")
+    // Troca de senha protegida: login antigo (mais de 24 h) exige entrar de novo antes de trocar.
+    if (error.code === "reauthentication_needed" || error.code === "reauthentication_not_valid")
+      return fail("Por segurança, saia e entre novamente (ou use \"Esqueci a senha\") para alterar a senha.")
     return fail("Não foi possível salvar a senha. Tente novamente.")
   }
   const { error: markError } = await supabase.rpc("mark_password_set")
