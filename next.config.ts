@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // Só a pilha Supabase LOCAL (testes) serve imagens de 127.0.0.1; em produção fica desligado (proteção contra SSRF).
+    dangerouslyAllowLocalIP: ["127.0.0.1", "localhost"].includes(supabaseUrl.hostname),
     remotePatterns: [
       {
         protocol: supabaseUrl.protocol.replace(":", "") as "http" | "https",

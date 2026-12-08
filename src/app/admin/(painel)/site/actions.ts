@@ -46,8 +46,9 @@ export async function saveSiteSettings(_: ActionState, fd: FormData): Promise<Ac
   if (instagram && !/^[A-Za-z0-9._]{1,30}$/.test(instagram)) return fail("Revise os campos destacados.", { instagram: "Informe só o usuário, sem @." })
 
   const hero = sanitizeImagePath(fd.get("hero_image_path"), "site")
+  const logo = sanitizeImagePath(fd.get("logo_path"), "marca")
   const supabase = await ownerClient()
-  const { data: old } = await supabase.from("barbershop_settings").select("hero_image_path").eq("id", 1).single()
+  const { data: old } = await supabase.from("barbershop_settings").select("hero_image_path, logo_path").eq("id", 1).single()
   const nul = (s?: string) => (s ? s : null)
   const { error } = await supabase
     .from("barbershop_settings")
@@ -69,10 +70,12 @@ export async function saveSiteSettings(_: ActionState, fd: FormData): Promise<Ac
       country: nul(v.country),
       privacy_contact: nul(v.privacy_contact),
       hero_image_path: hero,
+      logo_path: logo,
     })
     .eq("id", 1)
   if (error) return fail(dbMessage(error))
   await removeReplacedImage(supabase, old?.hero_image_path, hero)
+  await removeReplacedImage(supabase, old?.logo_path, logo)
   return done("Conteúdo do site salvo.")
 }
 

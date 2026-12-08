@@ -61,17 +61,19 @@ export function AdminShell({
   children,
   email,
   signOut,
+  logo,
 }: {
   children: React.ReactNode
   email: string | null
   signOut: () => Promise<void>
+  logo?: string | null
 }) {
   const [open, setOpen] = React.useState(false)
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[256px_1fr]">
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border bg-surface p-4 lg:flex">
         <Link href="/admin" className="px-2 pt-1">
-          <Logo />
+          <Logo src={logo} />
         </Link>
         <div className="flex-1">
           <NavLinks />
@@ -82,7 +84,7 @@ export function AdminShell({
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur lg:hidden">
           <Link href="/admin" aria-label="Início do painel" className="flex min-h-10 items-center">
-            <Logo compact />
+            <Logo compact src={logo} />
           </Link>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -93,7 +95,7 @@ export function AdminShell({
             <SheetContent side="left" className="flex w-[84%] max-w-xs flex-col gap-6 overflow-y-auto bg-surface p-4">
               <SheetHeader className="p-0">
                 <SheetTitle asChild>
-                  <div><Logo /></div>
+                  <div><Logo src={logo} /></div>
                 </SheetTitle>
               </SheetHeader>
               <div className="flex-1">

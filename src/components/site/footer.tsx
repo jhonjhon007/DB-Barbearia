@@ -3,6 +3,7 @@ import { MapPin, MessageCircle } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
 import { InstagramIcon } from "@/components/brand/icons"
 import type { SiteData } from "@/lib/queries/site"
+import { fmt } from "@/lib/format"
 
 export function SiteFooter({ site }: { site: SiteData }) {
   const s = site.settings
@@ -10,7 +11,7 @@ export function SiteFooter({ site }: { site: SiteData }) {
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr]">
         <div className="grid content-start gap-3">
-          <Logo />
+          <Logo src={site.logo} size={44} />
           {s?.slogan && <p className="text-sm text-muted-foreground">{s.slogan}</p>}
           {s?.positioning && <p className="text-xs tracking-[0.2em] text-gold uppercase">{s.positioning}</p>}
         </div>
@@ -27,7 +28,7 @@ export function SiteFooter({ site }: { site: SiteData }) {
         </div>
       </div>
       <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} {s?.name ?? "DB Barbearia"} · {s?.city ?? "Santos"}/{s?.state ?? "SP"}
+        © {fmt(new Date(), "yyyy")} {s?.name ?? "DB Barbearia"} · {s?.city ?? "Santos"}/{s?.state ?? "SP"}
       </div>
     </footer>
   )

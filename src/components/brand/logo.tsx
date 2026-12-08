@@ -1,15 +1,25 @@
+import Image from "next/image"
 import { cn } from "cn"
 
+/** Arquivo original do monograma (só o fundo branco externo ao círculo ficou transparente). */
+export const DEFAULT_LOGO = "/brand/db-monograma.png"
+
 /**
- * Marca provisória em texto (monograma "DB"). Substituir pelo arquivo original do
- * monograma quando o proprietário enviar — não recriamos a marca oficial.
+ * Logotipo oficial da DB Barbearia. `src` permite trocar a marca pelo painel (Site > Logotipo);
+ * sem ele, usa o arquivo original versionado. A imagem nunca é recolorida nem recriada.
  */
-export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
+export function Logo({ className, compact = false, src, size = 36 }: { className?: string; compact?: boolean; src?: string | null; size?: number }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className="grid size-9 place-items-center rounded-lg border border-gold/40 bg-gradient-to-b from-[#1d1f24] to-[#0d0e11] font-heading text-sm font-bold tracking-wider text-gold-light">
-        DB
-      </span>
+      <Image
+        src={src || DEFAULT_LOGO}
+        alt={compact ? "DB Barbearia" : ""}
+        width={size}
+        height={size}
+        className="shrink-0 rounded-full object-contain"
+        style={{ width: size, height: size }}
+        priority
+      />
       {!compact && (
         <span className="leading-none">
           <span className="block font-heading text-[15px] font-semibold tracking-wide">DB Barbearia</span>

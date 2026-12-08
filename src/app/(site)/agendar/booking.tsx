@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { ArrowLeft, CalendarPlus, Check, Clock, Loader2, MessageCircle, RefreshCw } from "lucide-react"
 import { cn } from "cn"
+import { Logo } from "@/components/brand/logo"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -15,7 +16,7 @@ type Done = Extract<BookingResult, { ok: true }>
 
 const STEPS = ["Serviço", "Data", "Horário", "Seus dados", "Confirmação"] as const
 
-export function Booking({ services, shopName, address, shopPhone, policy }: { services: Service[]; shopName: string; address: string; shopPhone: string | null; policy: string | null }) {
+export function Booking({ services, shopName, address, shopPhone, policy, logo }: { services: Service[]; shopName: string; address: string; shopPhone: string | null; policy: string | null; logo?: string | null }) {
   const whatsapp = whatsappLink(shopPhone, "Olá! Quero agendar um horário.")
   const [step, setStep] = React.useState(0)
   const [service, setService] = React.useState<Service | null>(null)
@@ -82,7 +83,7 @@ export function Booking({ services, shopName, address, shopPhone, policy }: { se
     })
   }
 
-  if (done) return <Success done={done} minutes={service?.duration_minutes ?? 60} shopName={shopName} address={address} shopPhone={shopPhone} name={name} topRef={top} />
+  if (done) return <Success done={done} minutes={service?.duration_minutes ?? 60} shopName={shopName} address={address} shopPhone={shopPhone} name={name} topRef={top} logo={logo} />
 
   const grouped = services.reduce<Record<string, Service[]>>((acc, s) => ((acc[s.category ?? ""] ??= []).push(s), acc), {})
 
@@ -260,7 +261,7 @@ function Empty({ text, whatsapp, action }: { text: string; whatsapp: string | nu
   )
 }
 
-function Success({ done, minutes, shopName, address, shopPhone, name, topRef }: { done: Done; minutes: number; shopName: string; address: string; shopPhone: string | null; name: string; topRef: React.RefObject<HTMLDivElement | null> }) {
+function Success({ done, minutes, shopName, address, shopPhone, name, topRef, logo }: { done: Done; minutes: number; shopName: string; address: string; shopPhone: string | null; name: string; topRef: React.RefObject<HTMLDivElement | null>; logo?: string | null }) {
   const when = fmt(done.startsAt, "EEEE, dd/MM 'às' HH:mm")
   const end = new Date(new Date(done.startsAt).getTime() + minutes * 60 * 1000)
   const z = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")
@@ -268,7 +269,10 @@ function Success({ done, minutes, shopName, address, shopPhone, name, topRef }: 
   const msg = whatsappLink(shopPhone, `Olá! Sou ${name.split(" ")[0]} e agendei pelo site: ${done.serviceName}, ${when}.`)
   return (
     <div ref={topRef} className="grid max-w-lg scroll-mt-24 justify-items-start gap-5">
-      <span className="grid size-14 place-items-center rounded-full border border-gold/40 bg-gold/10 text-gold"><Check className="size-7" /></span>
+      <div className="flex items-center gap-3">
+        <Logo compact src={logo} size={56} />
+        <span className="grid size-14 place-items-center rounded-full border border-gold/40 bg-gold/10 text-gold"><Check className="size-7" /></span>
+      </div>
       <div>
         <h2 className="text-3xl font-semibold">Agendamento recebido!</h2>
         <p className="mt-2 text-muted-foreground">

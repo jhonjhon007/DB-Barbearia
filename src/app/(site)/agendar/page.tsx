@@ -26,6 +26,7 @@ export default async function AgendarPage() {
           address={site.address}
           shopPhone={site.settings?.whatsapp ?? null}
           policy={site.settings?.cancellation_policy ?? null}
+          logo={site.logo}
         />
       ) : (
         <div className="grid max-w-lg justify-items-start gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8">

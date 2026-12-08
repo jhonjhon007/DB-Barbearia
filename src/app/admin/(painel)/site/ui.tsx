@@ -77,9 +77,14 @@ export function SettingsForm({ s }: { s: Tables<"barbershop_settings"> }) {
               <Textarea id="description" name="description" defaultValue={s.description ?? ""} maxLength={300} />
             </Field>
           </div>
-          <Field label="Imagem da capa" hint="Foto real da barbearia. Horizontal, até 5 MB.">
-            <ImageUpload name="hero_image_path" folder="site" defaultPath={s.hero_image_path} aspect="aspect-[4/5]" />
-          </Field>
+          <div className="grid content-start gap-4">
+            <Field label="Logotipo" hint="Arquivo original da marca (PNG ou WEBP, até 5 MB). Vazio = logotipo oficial já instalado no site.">
+              <ImageUpload name="logo_path" folder="marca" defaultPath={s.logo_path} aspect="aspect-square" />
+            </Field>
+            <Field label="Imagem da capa" hint="Foto real de um trabalho da barbearia, até 5 MB.">
+              <ImageUpload name="hero_image_path" folder="site" defaultPath={s.hero_image_path} aspect="aspect-[4/5]" />
+            </Field>
+          </div>
         </div>
       </Panel>
 

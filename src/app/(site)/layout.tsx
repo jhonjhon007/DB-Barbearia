@@ -20,7 +20,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const cta = site.bookingActive ? { href: "/agendar", label: "Agendar horário" } : site.whatsapp ? { href: site.whatsapp, label: "Chamar no WhatsApp", external: true } : null
   return (
     <>
-      <SiteHeader nav={nav} cta={cta} />
+      <SiteHeader nav={nav} cta={cta} logo={site.logo} />
       <main id="conteudo">{children}</main>
       <SiteFooter site={site} />
       {site.settings?.demo_mode && (

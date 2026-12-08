@@ -1,8 +1,12 @@
 -- Testes das regras de negócio. Executa tudo dentro de uma transação e desfaz no fim.
 -- Uso: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/business_rules.test.sql
+-- Pré-condição: banco recém-criado (`npx supabase db reset`), SEM proprietário — o teste cria o seu próprio.
 begin;
 
 create temp table t_ctx (k text primary key, v text);
+
+-- "Hoje" no fuso da barbearia (o servidor roda em UTC; entre 21h e 0h pg_temp.today() já é o dia seguinte).
+create or replace function pg_temp.today() returns date language sql stable as $$ select (now() at time zone 'America/Sao_Paulo')::date $$;
 grant all on t_ctx to anon, authenticated;
 
 create or replace function pg_temp.expect_error(p_sql text, p_like text) returns void language plpgsql as $$
@@ -44,7 +48,7 @@ select set_config('request.jwt.claim.sub', '', true);
 do $$ begin
   assert (select count(*) from public.barbershop_settings) = 1, 'anon não lê configurações';
   assert not (public.booking_readiness() ->> 'ready')::boolean, 'readiness deveria ser falso';
-  assert (select count(*) from public.get_available_slots(gen_random_uuid(), current_date + 1)) = 0;
+  assert (select count(*) from public.get_available_slots(gen_random_uuid(), pg_temp.today() + 1)) = 0;
 end $$;
 select pg_temp.expect_error('select * from public.customers', 'permission denied');
 select pg_temp.expect_error('select * from public.appointments', 'permission denied');
@@ -81,7 +85,7 @@ end $$;
 reset role;
 
 -- Data de teste: próxima terça com folga de 2+ dias
-insert into t_ctx select 'day', (current_date + ((9 - extract(dow from current_date)::int) % 7) + 7)::text;
+insert into t_ctx select 'day', (pg_temp.today() + ((9 - extract(dow from pg_temp.today())::int) % 7) + 7)::text;
 
 -- 5. Disponibilidade
 set local role anon;
@@ -174,15 +178,15 @@ begin
   update public.financial_transactions set notes = 'ok' where id = v_tx; -- permitido
   begin
     insert into public.financial_transactions (type, category_id, description, amount_cents, due_date, source, source_id)
-    select 'receita', id, 'Duplicada', 5000, current_date, 'atendimento', gen_random_uuid() from public.financial_categories where system_key = 'atendimentos';
+    select 'receita', id, 'Duplicada', 5000, pg_temp.today(), 'atendimento', gen_random_uuid() from public.financial_categories where system_key = 'atendimentos';
     raise exception 'insert de lançamento automático pelo painel não bloqueado';
   exception when insufficient_privilege then null;
   end;
   -- despesa manual pendente e paga
   insert into public.financial_transactions (type, category_id, description, amount_cents, due_date)
-  select 'despesa', id, 'Conta de energia', 12000, current_date + 5 from public.financial_categories where name = 'Energia';
+  select 'despesa', id, 'Conta de energia', 12000, pg_temp.today() + 5 from public.financial_categories where name = 'Energia';
   insert into public.financial_transactions (type, category_id, description, amount_cents, due_date, status, paid_at, payment_method_id)
-  select 'despesa', id, 'Material', 3000, current_date, 'pago', now(), v_pix from public.financial_categories where name = 'Materiais';
+  select 'despesa', id, 'Material', 3000, pg_temp.today(), 'pago', now(), v_pix from public.financial_categories where name = 'Materiais';
   begin
     delete from public.financial_transactions where description = 'Material';
     raise exception 'delete físico permitido';
@@ -194,7 +198,7 @@ end $$;
 do $$
 declare c public.cash_closings;
 begin
-  c := public.close_cash_day(current_date, 'Teste');
+  c := public.close_cash_day(pg_temp.today(), 'Teste');
   assert c.expenses_paid_cents = 3000, 'despesas do dia: ' || c.expenses_paid_cents;
   begin
     update public.financial_transactions set deleted_at = now() where description = 'Material';
@@ -202,11 +206,11 @@ begin
   exception when others then if sqlerrm not like '%já foi fechado%' then raise; end if;
   end;
   begin
-    perform public.close_cash_day(current_date);
+    perform public.close_cash_day(pg_temp.today());
     raise exception 'fechou duas vezes';
   exception when others then if sqlerrm not like '%já foi fechado%' then raise; end if;
   end;
-  delete from public.cash_closings where date = current_date; -- reabrir
+  delete from public.cash_closings where date = pg_temp.today(); -- reabrir
   update public.financial_transactions set deleted_at = now() where description = 'Material';
 end $$;
 
@@ -252,7 +256,7 @@ end $$;
 do $$
 declare r jsonb;
 begin
-  r := public.report_summary(current_date - 30, current_date + 30);
+  r := public.report_summary(pg_temp.today() - 30, pg_temp.today() + 30);
   assert (r ->> 'service_revenue_cents')::int = 5000, 'receita de serviços: ' || (r ->> 'service_revenue_cents');
   assert (r ->> 'completed')::int = 1;
   assert (r ->> 'forecast_cents')::int > 0;

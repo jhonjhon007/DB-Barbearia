@@ -3,6 +3,7 @@ import { cache } from "react"
 import { createClient } from "@/lib/supabase/server"
 import { parseReadiness } from "@/lib/readiness"
 import { whatsappLink } from "@/lib/format"
+import { publicMediaUrl } from "@/lib/supabase/env"
 
 /**
  * Conteúdo público. Os filtros de ativo/publicado são explícitos: o proprietário logado
@@ -36,6 +37,7 @@ export const loadSite = cache(async () => {
     gallery: gallery.data ?? [],
     testimonials: testimonials.data ?? [],
     bookingActive: parseReadiness(readiness.data).active,
+    logo: publicMediaUrl(s?.logo_path),
     whatsapp: s?.whatsapp ? whatsappLink(s.whatsapp, "Olá! Vim pelo site da DB Barbearia.") : null,
     instagram: s?.instagram ? `https://instagram.com/${s.instagram.replace(/^@/, "")}` : null,
     address: s ? [s.address_line, s.city && s.state ? `${s.city} - ${s.state}` : s.city].filter(Boolean).join(", ") : "",

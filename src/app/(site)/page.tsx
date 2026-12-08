@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, CalendarCheck, Clock, MapPin, MessageCircle, Quote, Sparkles } from "lucide-react"
 import { InstagramIcon } from "@/components/brand/icons"
+import { Gallery } from "@/components/site/gallery"
 import { Button } from "@/components/ui/button"
 import { loadSite, type SiteData } from "@/lib/queries/site"
 import { durationLabel, hhmm, money, WEEKDAYS } from "@/lib/format"
@@ -83,13 +84,16 @@ export default async function HomePage() {
       <section className="relative isolate flex min-h-[88svh] items-center overflow-hidden px-4 pt-24 pb-16 sm:px-6">
         {hero ? (
           <>
-            <Image src={hero} alt="" fill priority sizes="100vw" className="-z-20 object-cover opacity-40" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background/70 via-background/60 to-background" />
+            {/* Celular/tablet: foto ao fundo. Telas grandes: foto inteira em moldura ao lado (sem cortar o cabelo). */}
+            <Image src={hero} alt="" fill priority sizes="(min-width:1024px) 1px, 100vw" className="-z-20 object-cover object-[50%_20%] opacity-40 lg:hidden" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background/70 via-background/60 to-background lg:hidden" />
+            <div className="absolute inset-0 -z-10 hidden bg-[radial-gradient(ellipse_at_top,rgba(198,161,91,0.16),transparent_60%)] lg:block" />
           </>
         ) : (
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(198,161,91,0.16),transparent_60%)]" />
         )}
-        <div className="mx-auto w-full max-w-6xl">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1fr_auto]">
+          <div>
           {s?.positioning && <p className="mb-5 text-xs font-medium tracking-[0.3em] text-gold uppercase">{s.positioning}</p>}
           <h1 className="max-w-3xl text-[2.6rem] leading-[1.05] font-semibold text-balance sm:text-6xl lg:text-7xl">
             {s?.hero_title || <><span className="text-gold-gradient">{s?.name ?? "DB Barbearia"}</span></>}
@@ -100,6 +104,12 @@ export default async function HomePage() {
             {site.services.length > 0 && <Button asChild size="lg" variant="outline"><a href="#servicos">Ver serviços <ArrowRight /></a></Button>}
           </div>
           {site.address && <p className="mt-10 flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="size-4 text-gold" /> {site.address}</p>}
+          </div>
+          {hero && (
+            <figure className="relative hidden aspect-[4/5] w-[380px] overflow-hidden rounded-2xl border border-gold/25 shadow-2xl shadow-black/50 lg:block xl:w-[420px]">
+              <Image src={hero} alt="Trabalho da DB Barbearia" fill priority sizes="420px" className="object-cover object-top" />
+            </figure>
+          )}
         </div>
       </section>
 
@@ -171,14 +181,7 @@ export default async function HomePage() {
       {/* Galeria */}
       {site.gallery.length > 0 && (
         <Section id="galeria" eyebrow="Galeria" title="Trabalhos recentes">
-          <ul className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
-            {site.gallery.map((g) => (
-              <li key={g.id} className="group relative aspect-square overflow-hidden rounded-xl bg-card">
-                <Image src={publicMediaUrl(g.image_path)!} alt={g.caption || "Trabalho da DB Barbearia"} fill sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                {g.caption && <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 p-3 text-xs">{g.caption}</p>}
-              </li>
-            ))}
-          </ul>
+          <Gallery items={site.gallery.map((g) => ({ id: g.id, src: publicMediaUrl(g.image_path)!, caption: g.caption }))} />
           {site.instagram && <Button asChild variant="outline" className="mt-8"><a href={site.instagram} target="_blank" rel="noopener"><InstagramIcon /> Ver mais no Instagram</a></Button>}
         </Section>
       )}

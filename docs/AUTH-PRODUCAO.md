@@ -4,6 +4,19 @@ Projeto Supabase `db-barbearia` (ref `pijzeapyunqicibjxxjj`). Tudo abaixo já fo
 **local** com `supabase/config.jsonc` (mesmos valores) e `tests/e2e/auth.js` (22 verificações).
 Nenhum passo deste guia foi aplicado em produção sem aprovação do proprietário.
 
+## Situação em 08/12/2026
+
+| Item | Estado |
+|------|--------|
+| Migration `auth_signup_gate` (função do hook) | Aplicada em produção |
+| E-mail autorizado (`private.bootstrap`) | `jonathan.jpba@gmail.com` |
+| Usuário proprietário | Criado pelo painel do Supabase (Add user, Auto Confirm); papel `owner`; senha definitiva ainda não definida (o painel exige a troca no 1º login) |
+| Site URL / Redirect URLs | **Pendente** (passo 2) — endereço atual: `https://db-barbearia-sepia.vercel.app` |
+| Hook Before User Created | **Pendente** (passo 4) |
+| Desligar "Allow new users to sign up" | **Recomendado agora** (passo 9): o proprietário já existe |
+| Política de senha, templates, aviso de troca de senha | **Pendentes** (passos 3, 5, 6) |
+| SMTP próprio | **Pendente**: sem ele, "Esqueci a senha" provavelmente não entrega para o e-mail do proprietário |
+
 ## Como o primeiro acesso funciona
 
 1. O e-mail do proprietário é gravado em `private.bootstrap` (só via SQL pelo responsável técnico).
@@ -39,7 +52,7 @@ baixo por hora. Escolha uma opção:
 | # | Onde | O que configurar |
 |---|------|------------------|
 | 1 | Banco (migration) | Aplicar `supabase/migrations/*_auth_signup_gate.sql` (cria a função do hook; sem efeito até o passo 4) |
-| 2 | Authentication > URL Configuration | **Site URL** = endereço público do site (ex.: `https://SEU-DOMINIO`). **Redirect URLs**: `https://SEU-DOMINIO/auth/callback`, `http://localhost:3000/auth/callback` e o padrão das prévias da Vercel (`https://*-SEU-TIME.vercel.app/**`) |
+| 2 | Authentication > URL Configuration | **Site URL** = `https://db-barbearia-sepia.vercel.app` (trocar pelo domínio próprio quando houver). **Redirect URLs**: `https://db-barbearia-sepia.vercel.app/auth/callback`, `http://localhost:3000/auth/callback` e as prévias da Vercel `https://db-barbearia-*-jonathanjpba-5639s-projects.vercel.app/**` |
 | 3 | Authentication > Sign In / Providers > Email | Confirm email **ligado**; Secure password change **ligado**; tamanho mínimo da senha **10**; requisitos **letras e números** |
 | 4 | Authentication > Hooks | **Before User Created** → Postgres → schema `public`, função `hook_before_user_created` |
 | 5 | Authentication > Emails > Templates | Copiar assunto e HTML de `supabase/templates/` (confirmation, magic_link, recovery, invite, email_change) — os modelos usam `token_hash` e funcionam mesmo se o link for aberto em outro aparelho |
