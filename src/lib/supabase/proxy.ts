@@ -4,7 +4,7 @@ import type { Database } from "@/lib/database.types"
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./env"
 
 // Rotas do painel que não exigem sessão.
-const PUBLIC_ADMIN = ["/admin/login", "/admin/primeiro-acesso"]
+const PUBLIC_ADMIN = ["/admin/login", "/admin/primeiro-acesso", "/admin/acesso"]
 
 /**
  * Renova a sessão (cookies) e faz a checagem otimista de acesso ao painel.

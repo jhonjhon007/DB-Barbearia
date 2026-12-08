@@ -55,12 +55,24 @@ Plataforma da DB Barbearia (Santos-SP): site público, agendamento online e pain
   aplicar efeitos. O proprietário pode trocar a marca em Painel > Site (`barbershop_settings.logo_path`), sem código.
 - Fotos de clientes/trabalhos: NÃO versionar no git (direitos de imagem). Ficam no bucket `public-media` (galeria e capa),
   geridas pelo painel. Carga em lote: `scripts/carregar-fotos.mjs` (produção só com autorização de uso das imagens).
+- Agendamento: TODO botão de agendar do site leva a `/agendar` (capa, cabeçalho, menu do celular, portfólio, serviços,
+  seção do proprietário, rodapé). Com o agendamento online desligado, `/agendar` mostra "reservas online ainda não
+  disponíveis" + WhatsApp; ligar no painel (Configurações) ativa o fluxo sem mudar código. Botões de WhatsApp continuam WhatsApp.
+- Depoimentos: a seção foi retirada do site e do painel (08/12/2026). A tabela `testimonials` e os dados foram mantidos.
+- "Conheça o proprietário" (`public.owner_profile`, linha única): editada em Painel > Site e conteúdo > Sobre o proprietário.
+  Rascunho nas colunas; "Publicar" (`publish_owner_profile`) valida e copia para `published`; o site lê só
+  `public_owner_profile()`. Começa VAZIA e oculta: nunca preencher a biografia por conta própria. Fotos em `public-media/proprietario/`.
+  Experiência calculada em `src/lib/owner.ts` respeitando a precisão informada (ano, mês/ano ou data).
+- Acesso ao painel sem e-mail: link de uso único gerado por `scripts/link-de-acesso.mjs` (Admin API) → `/admin/acesso`.
+  Procedimento em `docs/AUTH-PRODUCAO.md`.
 - Identidade: preto e dourado (#08090B, #17191D, #C6A15B, #E5C989, #F4F4F2, #A1A1AA); Space Grotesk + Inter.
 
 ## Testes
 - SQL: `supabase/tests/business_rules.test.sql` (transação com rollback).
 - Ponta a ponta e responsividade: `tests/e2e/` contra a pilha Supabase LOCAL (`npx supabase start`); ver o README da pasta.
   Navegação do site (todos os links/botões e um agendamento completo): `tests/e2e/navigation.js`, com o seed de demonstração.
+  Ajustes de 08/12 (capa sem sobreposição em 11 resoluções, botões → /agendar, seção do proprietário, link de acesso):
+  `tests/e2e/ajustes.js`; SQL da seção do proprietário: `supabase/tests/owner_profile.test.sql` (requer proprietário existente).
   Nunca criar usuários de teste no projeto de produção: o gatilho de primeiro acesso só concede o papel se ainda
   não existir proprietário.
 - Antes de commitar: `npx tsc --noEmit`, `npx eslint src --max-warnings=0`, `npm run build`.

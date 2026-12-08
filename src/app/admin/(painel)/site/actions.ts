@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { ownerClient } from "@/lib/auth"
 import { dbMessage, fail, ok, zodFail, type ActionState } from "@/lib/action"
-import { onlyDigits } from "@/lib/format"
+import { localDateISO, onlyDigits } from "@/lib/format"
 import { removeReplacedImage, sanitizeImagePath } from "@/lib/storage"
 
 function done(msg: string) {
@@ -100,7 +100,7 @@ export async function saveHighlight(_: ActionState, fd: FormData): Promise<Actio
 
 export async function deleteRow(_: ActionState, fd: FormData): Promise<ActionState> {
   const parsed = z
-    .object({ id, table: z.enum(["site_highlights", "gallery_images", "testimonials"]) })
+    .object({ id, table: z.enum(["site_highlights", "gallery_images"]) })
     .safeParse({ id: fd.get("id"), table: fd.get("table") })
   if (!parsed.success) return fail("Dados inválidos.")
   const supabase = await ownerClient()
@@ -137,29 +137,107 @@ export async function saveGalleryImage(_: ActionState, fd: FormData): Promise<Ac
   return done("Imagem salva na galeria.")
 }
 
-export async function saveTestimonial(_: ActionState, fd: FormData): Promise<ActionState> {
+// ---------------------------------------------------------------------------
+// Sobre o proprietário (rascunho → publicar / despublicar)
+// ---------------------------------------------------------------------------
+
+/** Converte o campo de início conforme a precisão: "2015" | "2015-03" | "2015-03-12" → AAAA-MM-DD. */
+function careerStart(precision: string, raw: string): { date: string | null; error?: string } {
+  const v = raw.trim()
+  if (!precision) return { date: null }
+  const today = localDateISO()
+  let date: string | null = null
+  if (precision === "year" && /^\d{4}$/.test(v)) date = `${v}-01-01`
+  if (precision === "month" && /^\d{4}-\d{2}$/.test(v)) date = `${v}-01`
+  if (precision === "day" && /^\d{4}-\d{2}-\d{2}$/.test(v)) date = v
+  if (!date) return { date: null, error: precision === "year" ? "Informe o ano com 4 dígitos." : "Informe a data." }
+  const [y, m, d] = date.split("-").map(Number)
+  const check = new Date(Date.UTC(y, m - 1, d))
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) return { date: null, error: "Data inválida." }
+  if (y < 1950) return { date: null, error: "Informe uma data a partir de 1950." }
+  // Ano/mês corrente são válidos (contam a partir do início do período informado).
+  if (date > today) return { date: null, error: "A data de início não pode estar no futuro." }
+  return { date }
+}
+
+export async function saveOwnerProfile(_: ActionState, fd: FormData): Promise<ActionState> {
+  const intent = fd.get("intent") === "publish" ? "publish" : "draft"
   const parsed = z
     .object({
-      id: id.optional(),
-      author_name: z.string().trim().min(2, "Informe o nome do cliente.").max(80),
-      content: z.string().trim().min(5, "Escreva o depoimento.").max(600),
-      authorized: z.boolean(),
-      published: z.boolean(),
-      sort_order: z.coerce.number().int().min(0).max(999).default(0),
+      name: z.union([z.literal(""), z.string().trim().min(2, "Informe o nome completo ou como prefere ser chamado.").max(80, "Máximo de 80 caracteres.")]),
+      professional_title: opt(80),
+      photo_alt: opt(160),
+      career_start_precision: z.enum(["", "year", "month", "day"]),
+      how_started: opt(2000),
+      trajectory: opt(3000),
+      biography: opt(6000),
+      quote: opt(240),
+      specialties: z.string().max(2000).optional(),
     })
-    .refine((v) => !v.published || v.authorized, { path: ["published"], message: "Só é possível publicar com autorização do cliente." })
     .safeParse({
-      id: fd.get("id") || undefined,
-      author_name: fd.get("author_name"),
-      content: fd.get("content"),
-      authorized: fd.get("authorized") === "on",
-      published: fd.get("published") === "on",
-      sort_order: fd.get("sort_order") || 0,
+      name: String(fd.get("name") ?? "").trim(),
+      professional_title: fd.get("professional_title") ?? "",
+      photo_alt: fd.get("photo_alt") ?? "",
+      career_start_precision: fd.get("career_start_precision") ?? "",
+      how_started: fd.get("how_started") ?? "",
+      trajectory: fd.get("trajectory") ?? "",
+      biography: fd.get("biography") ?? "",
+      quote: fd.get("quote") ?? "",
+      specialties: fd.get("specialties") ?? "",
     })
   if (!parsed.success) return zodFail(parsed.error)
-  const { id: tid, ...row } = parsed.data
+  const v = parsed.data
+  const start = careerStart(v.career_start_precision, String(fd.get(`career_start_${v.career_start_precision || "none"}`) ?? ""))
+  if (start.error) return fail("Revise os campos destacados.", { career_start: start.error })
+  // Uma especialidade por linha (ou separadas por vírgula); sem repetição.
+  const specialties = [...new Map((v.specialties ?? "").split(/[\n,;]+/).map((x) => x.trim().replace(/\s+/g, " ")).filter(Boolean).map((x) => [x.toLocaleLowerCase("pt-BR"), x])).values()]
+  if (specialties.length > 12) return fail("Revise os campos destacados.", { specialties: "Informe no máximo 12 especialidades." })
+  if (specialties.some((x) => x.length > 60)) return fail("Revise os campos destacados.", { specialties: "Cada especialidade pode ter até 60 caracteres." })
+  const photo = sanitizeImagePath(fd.get("photo_path"), "proprietario")
+  const nul = (x?: string) => (x ? x : null)
+
   const supabase = await ownerClient()
-  const { error } = tid ? await supabase.from("testimonials").update(row).eq("id", tid) : await supabase.from("testimonials").insert(row)
+  const { data: old } = await supabase.from("owner_profile").select("photo_path, published, is_published").eq("id", 1).single()
+  const publishedPhoto = (old?.published as { photo_path?: string | null } | null)?.photo_path ?? null
+  // Só a foto da versão VISÍVEL no site é protegida; despublicada, a cópia antiga nunca volta (publicar recopia o rascunho).
+  const livePhoto = old?.is_published ? publishedPhoto : null
+  const { error } = await supabase
+    .from("owner_profile")
+    .update({
+      name: nul(v.name),
+      professional_title: nul(v.professional_title),
+      photo_path: photo,
+      photo_alt: photo ? nul(v.photo_alt) : null,
+      career_start: start.date,
+      career_start_precision: start.date ? v.career_start_precision || null : null,
+      how_started: nul(v.how_started),
+      trajectory: nul(v.trajectory),
+      biography: nul(v.biography),
+      specialties,
+      quote: nul(v.quote),
+    })
+    .eq("id", 1)
   if (error) return fail(dbMessage(error))
-  return done("Depoimento salvo.")
+  // A foto antiga do rascunho só é apagada se não estiver em uso pela versão publicada.
+  if (old?.photo_path !== livePhoto) await removeReplacedImage(supabase, old?.photo_path, photo)
+  if (!old?.is_published && publishedPhoto && publishedPhoto !== old?.photo_path) await removeReplacedImage(supabase, publishedPhoto, photo)
+
+  if (intent === "publish") {
+    const { error: pubError } = await supabase.rpc("publish_owner_profile")
+    if (pubError) {
+      revalidatePath("/admin/site")
+      return fail(`Rascunho salvo, mas não publicado: ${dbMessage(pubError)}`)
+    }
+    // A foto da publicação anterior deixa de ser usada ao publicar outra.
+    if (publishedPhoto && publishedPhoto !== photo) await removeReplacedImage(supabase, publishedPhoto, photo)
+    return done("Seção publicada no site.")
+  }
+  return done("Rascunho salvo. O site só muda quando você publicar.")
+}
+
+export async function unpublishOwnerProfile(): Promise<ActionState> {
+  const supabase = await ownerClient()
+  const { error } = await supabase.rpc("unpublish_owner_profile")
+  if (error) return fail(dbMessage(error))
+  return done("Seção ocultada do site. O conteúdo continua salvo.")
 }

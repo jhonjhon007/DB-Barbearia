@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { CalendarClock, MessageCircle } from "lucide-react"
+import Link from "next/link"
+import { CalendarClock, MapPin, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { loadSite } from "@/lib/queries/site"
 import { Booking } from "./booking"
@@ -32,8 +33,13 @@ export default async function AgendarPage() {
         <div className="db-intro grid max-w-lg justify-items-start gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8" style={{ "--intro-delay": "200ms" } as React.CSSProperties}>
           <CalendarClock className="size-8 text-gold" />
           <h2 className="text-2xl font-semibold">Agendamento online em breve</h2>
-          <p className="text-muted-foreground">Enquanto isso, agende diretamente com a barbearia pelo WhatsApp.</p>
-          {site.whatsapp && <Button asChild size="lg"><a href={site.whatsapp} target="_blank" rel="noopener"><MessageCircle /> Agendar pelo WhatsApp</a></Button>}
+          <p className="text-muted-foreground">
+            As reservas online ainda não estão disponíveis. {site.whatsapp ? "Enquanto isso, agende diretamente com a barbearia pelo WhatsApp." : "Enquanto isso, fale com a barbearia pelos contatos do site."}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {site.whatsapp && <Button asChild size="lg"><a href={site.whatsapp} target="_blank" rel="noopener"><MessageCircle /> Agendar pelo WhatsApp</a></Button>}
+            <Button asChild size="lg" variant="outline"><Link href="/#contato"><MapPin /> Endereço e horários</Link></Button>
+          </div>
         </div>
       )}
     </div>

@@ -20,14 +20,21 @@ export function ImageUpload({
   defaultPath,
   aspect = "aspect-[4/3]",
   label = "Enviar imagem",
+  onChange,
 }: {
   name: string
   folder: string
   defaultPath?: string | null
   aspect?: string
   label?: string
+  /** Avisado quando a imagem é enviada, trocada ou removida (ex.: pré-visualização ao vivo). */
+  onChange?: (path: string) => void
 }) {
-  const [path, setPath] = React.useState(defaultPath ?? "")
+  const [path, setPathState] = React.useState(defaultPath ?? "")
+  const setPath = (p: string) => {
+    setPathState(p)
+    onChange?.(p)
+  }
   const [busy, setBusy] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
 

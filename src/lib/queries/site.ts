@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { parseReadiness } from "@/lib/readiness"
 import { whatsappLink } from "@/lib/format"
 import { publicMediaUrl } from "@/lib/supabase/env"
+import { parsePublishedOwner } from "@/lib/owner"
 
 /**
  * Conteúdo público. Os filtros de ativo/publicado são explícitos: o proprietário logado
@@ -11,7 +12,7 @@ import { publicMediaUrl } from "@/lib/supabase/env"
  */
 export const loadSite = cache(async () => {
   const supabase = await createClient()
-  const [settings, services, categories, pros, hours, breaks, highlights, gallery, testimonials, readiness] = await Promise.all([
+  const [settings, services, categories, pros, hours, breaks, highlights, gallery, owner, readiness] = await Promise.all([
     supabase.from("barbershop_settings").select("*").eq("id", 1).maybeSingle(),
     supabase.from("services").select("id, name, description, price_cents, duration_minutes, image_path, category_id, sort_order").eq("active", true).order("sort_order").order("name"),
     supabase.from("service_categories").select("id, name, sort_order").eq("active", true).order("sort_order").order("name"),
@@ -20,7 +21,8 @@ export const loadSite = cache(async () => {
     supabase.from("business_hour_breaks").select("weekday, starts_at, ends_at"),
     supabase.from("site_highlights").select("id, title, description").eq("active", true).order("sort_order"),
     supabase.from("gallery_images").select("id, image_path, caption").eq("active", true).order("sort_order"),
-    supabase.from("testimonials").select("id, author_name, content").eq("published", true).eq("authorized", true).order("sort_order"),
+    // Seção "Conheça o proprietário": só a versão publicada (null = oculta)
+    supabase.rpc("public_owner_profile"),
     supabase.rpc("booking_readiness"),
   ])
   const s = settings.data
@@ -35,7 +37,7 @@ export const loadSite = cache(async () => {
     breaks: breaks.data ?? [],
     highlights: highlights.data ?? [],
     gallery: gallery.data ?? [],
-    testimonials: testimonials.data ?? [],
+    owner: parsePublishedOwner(owner.data),
     bookingActive: parseReadiness(readiness.data).active,
     logo: publicMediaUrl(s?.logo_path),
     whatsapp: s?.whatsapp ? whatsappLink(s.whatsapp, "Olá! Vim pelo site da DB Barbearia.") : null,

@@ -15,6 +15,7 @@ STATE=tests/e2e/.out/owner.json node tests/e2e/visual.js   # 17 páginas × 6 la
 API=http://127.0.0.1:54321 PUBLISHABLE_KEY=<chave local> node tests/e2e/concurrency.js  # 15 reservas simultâneas no mesmo horário → 1; limite por telefone; sem clientes órfãos (requer seed de demonstração)
 BASE=http://localhost:3000 node tests/e2e/motion.js  # 12 verificações: entrada da capa, rolagem, botões, etapas do agendamento, login, páginas e cards do painel, menu, modais e "reduzir movimento"
 node tests/e2e/navigation.js                                # links/botões de /, /agendar, /privacidade (390 e 1440 px) e agendamento completo; requer supabase/demo/seed-demo.sql aplicado
+SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SECRET_KEY=<chave secreta LOCAL> node tests/e2e/ajustes.js  # 17 verificações: capa sem sobreposição (11 resoluções), botões → /agendar com agendamento ligado/desligado, sem depoimentos, "Sobre o proprietário" (rascunho, publicar, despublicar, fotos, prévia) e link de acesso de uso único
 STATE=tests/e2e/.out/owner.json BASE=http://localhost:3000 PAGES="/,/admin,/admin/financeiro" node tests/e2e/responsive.js
 ```
 

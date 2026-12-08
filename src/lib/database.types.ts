@@ -604,6 +604,64 @@ export type Database = {
           },
         ]
       }
+      owner_profile: {
+        Row: {
+          biography: string | null
+          career_start: string | null
+          career_start_precision: string | null
+          how_started: string | null
+          id: number
+          is_published: boolean
+          name: string | null
+          photo_alt: string | null
+          photo_path: string | null
+          professional_title: string | null
+          published: Json | null
+          published_at: string | null
+          quote: string | null
+          specialties: string[]
+          trajectory: string | null
+          updated_at: string
+        }
+        // Linha única (id = 1), criada pela migration. O painel só faz UPDATE.
+        Insert: {
+          biography?: string | null
+          career_start?: string | null
+          career_start_precision?: string | null
+          how_started?: string | null
+          id?: number
+          is_published?: boolean
+          name?: string | null
+          photo_alt?: string | null
+          photo_path?: string | null
+          professional_title?: string | null
+          published?: Json | null
+          published_at?: string | null
+          quote?: string | null
+          specialties?: string[]
+          trajectory?: string | null
+          updated_at?: string
+        }
+        Update: {
+          biography?: string | null
+          career_start?: string | null
+          career_start_precision?: string | null
+          how_started?: string | null
+          id?: number
+          is_published?: boolean
+          name?: string | null
+          photo_alt?: string | null
+          photo_path?: string | null
+          professional_title?: string | null
+          published?: Json | null
+          published_at?: string | null
+          quote?: string | null
+          specialties?: string[]
+          trajectory?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payment_methods: {
         Row: {
           active: boolean
@@ -995,6 +1053,8 @@ export type Database = {
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       merge_customers: { Args: { p_keep: string; p_remove: string }; Returns: undefined }
       mark_password_set: { Args: Record<PropertyKey, never>; Returns: undefined }
+      publish_owner_profile: { Args: Record<PropertyKey, never>; Returns: Json }
+      public_owner_profile: { Args: Record<PropertyKey, never>; Returns: Json }
       owner_email_matches: { Args: { p_email: string }; Returns: boolean }
       owner_setup_state: { Args: Record<PropertyKey, never>; Returns: Json }
       register_product_sale: {
@@ -1019,6 +1079,7 @@ export type Database = {
       }
       report_summary: { Args: { p_from: string; p_to: string }; Returns: Json }
       set_booking_enabled: { Args: { p_enabled: boolean }; Returns: Json }
+      unpublish_owner_profile: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       appointment_source: "online" | "manual"

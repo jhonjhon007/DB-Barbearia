@@ -3,6 +3,7 @@ import { SiteHeader, type NavItem } from "@/components/site/header"
 import { RevealOnScroll } from "@/components/site/reveal"
 import type { Metadata } from "next"
 import { loadSite } from "@/lib/queries/site"
+import { firstName } from "@/lib/owner"
 
 // Conteúdo de demonstração não deve ser indexado (preços de exemplo no Google). Volta a indexar ao remover a demonstração.
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,9 +17,11 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
     site.gallery.length > 0 && { href: "/#trabalhos", label: "Trabalhos" },
     site.services.length > 0 && { href: "/#servicos", label: "Serviços" },
     (site.settings?.about_text || site.professionals.length > 0) && { href: "/#sobre", label: "Sobre" },
+    site.owner && { href: "/#proprietario", label: firstName(site.owner.name) || "Proprietário" },
     { href: "/#contato", label: "Contato" },
   ].filter(Boolean) as NavItem[]
-  const cta = site.bookingActive ? { href: "/agendar", label: "Agendar meu horário" } : site.whatsapp ? { href: site.whatsapp, label: "Agendar meu horário", external: true } : null
+  // Sempre o agendamento interno; com o online desligado, /agendar informa e oferece o WhatsApp.
+  const cta = { href: "/agendar", label: "Agendar meu horário" }
   return (
     <div className="site-shell">
       <RevealOnScroll />

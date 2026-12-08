@@ -35,11 +35,26 @@ sem Redirect URLs, cadastro aberto, senha mínima 6, hook desligado).
 Observação: remetente `@gmail.com` enviado por terceiros pode cair no spam. Com domínio próprio, verifique o domínio no
 Brevo (SPF/DKIM) e troque o remetente.
 
-### Acesso de emergência (se a senha for perdida e o e-mail não chegar)
+### Acesso sem e-mail: link de uso único (procedimento oficial, produção e demonstração)
 
-- Supabase → Authentication → Users → usuário → **Send password recovery** (precisa do SMTP), ou
-- O responsável técnico define uma senha provisória pela API administrativa (chave secreta, nunca no código) e o painel
-  obriga a troca no próximo login.
+Para o primeiro acesso, ou se a senha for perdida enquanto o e-mail não funciona. Usa a API oficial de administração
+do Supabase Auth (`generate_link`, tipo `recovery`): **não** altera tabelas internas, **não** desliga nenhuma proteção,
+**não** cria senha (quem define a senha é a própria pessoa) e preserva o usuário e o papel `owner`.
+
+1. O responsável técnico, com a chave **secreta** do projeto apenas em variável de ambiente (nunca no código, no git ou em mensagens):
+   ```bash
+   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SECRET_KEY=<chave secreta> \
+     node scripts/link-de-acesso.mjs <email-do-proprietário> <endereço-do-site>
+   ```
+   - Produção: ref `pijzeapyunqicibjxxjj`, site `https://db-barbearia-sepia.vercel.app`.
+   - Demonstração: ref `lqapeowrgpmgvjfqipbf`, site `https://db-barbearia-git-demo-jonathanjpba-5639s-projects.vercel.app`.
+   - A chave secreta fica em Supabase → Project Settings → API Keys (aba "Secret keys").
+2. O script imprime `…/admin/acesso?token_hash=…&type=recovery`. Entregue o link **somente** ao proprietário, por canal pessoal.
+3. Ao abrir, a página **não** consome o link (pré-visualizações de mensageiros e antivírus não o gastam). O token só é usado
+   ao clicar em **Continuar**, que leva a **Definir senha** (mínimo 10 caracteres, letras e números) e depois ao painel.
+4. Validade: 1 hora, uso único. Gerar um novo link invalida o anterior. Link vencido ou usado → "Link inválido" com botão para o login.
+
+Alternativa sem o script (usuário já com senha): Painel → Configurações → **Alterar senha**.
 
 ## Como o primeiro acesso funciona
 

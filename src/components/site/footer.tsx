@@ -23,7 +23,7 @@ export function SiteFooter({ site }: { site: SiteData }) {
         </div>
         <div className="grid content-start gap-1 text-sm">
           <p className="font-heading font-semibold">Links</p>
-          {site.bookingActive && <Link href="/agendar" className="flex min-h-10 items-center text-muted-foreground hover:text-foreground">Agendar horário</Link>}
+          <Link href="/agendar" className="flex min-h-10 items-center text-muted-foreground hover:text-foreground">Agendar horário</Link>
           <Link href="/privacidade" className="flex min-h-10 items-center text-muted-foreground hover:text-foreground">Política de privacidade</Link>
         </div>
       </div>

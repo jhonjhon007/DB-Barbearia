@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, CalendarCheck, Clock, MapPin, MessageCircle, Quote, Sparkles } from "lucide-react"
+import { ArrowRight, CalendarCheck, Clock, MapPin, MessageCircle, Sparkles } from "lucide-react"
 import { InstagramIcon } from "@/components/brand/icons"
 import { Gallery } from "@/components/site/gallery"
+import { OwnerSection } from "@/components/site/owner-section"
 import { DEFAULT_LOGO } from "@/components/brand/logo"
 import { Button } from "@/components/ui/button"
 import { loadSite, type SiteData } from "@/lib/queries/site"
@@ -34,12 +35,10 @@ function Section({ id, eyebrow, title, intro, children, className }: { id?: stri
   )
 }
 
-function Cta({ site, size = "lg", label }: { site: SiteData; size?: "lg" | "default"; label?: string }) {
-  if (site.bookingActive)
-    return <Button asChild size={size}><Link href="/agendar"><CalendarCheck /> {label ?? "Agendar horário"}</Link></Button>
-  if (site.whatsapp)
-    return <Button asChild size={size}><a href={site.whatsapp} target="_blank" rel="noopener"><MessageCircle /> {label ?? "Agendar pelo WhatsApp"}</a></Button>
-  return null
+// Todo botão de agendamento leva ao agendamento interno (/agendar). Com o agendamento online desligado,
+// a própria página /agendar informa que as reservas ainda não estão disponíveis e oferece o WhatsApp.
+function Cta({ size = "lg", label = "Agendar horário" }: { size?: "lg" | "default"; label?: string }) {
+  return <Button asChild size={size}><Link href="/agendar"><CalendarCheck /> {label}</Link></Button>
 }
 
 function hoursRows(site: SiteData) {
@@ -73,6 +72,7 @@ export default async function HomePage() {
     telephone: s?.whatsapp ? `+${s.whatsapp}` : undefined,
     address: { "@type": "PostalAddress", streetAddress: s?.address_line, addressLocality: s?.city, addressRegion: s?.state, addressCountry: "BR" },
     sameAs: site.instagram ? [site.instagram] : undefined,
+    founder: site.owner ? { "@type": "Person", name: site.owner.name, jobTitle: site.owner.professional_title ?? undefined } : undefined,
     openingHoursSpecification: rows.filter((r) => r.open).map((r) => {
       const h = site.hours.find((x) => x.weekday === r.wd)!
       return { "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][r.wd], opens: hhmm(h.opens_at), closes: hhmm(h.closes_at) }
@@ -85,8 +85,8 @@ export default async function HomePage() {
 
       {/* Capa: o logotipo original é o protagonista (arquivo intacto; nenhum efeito aplicado à marca) */}
       <section className="relative isolate flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 pt-24 pb-20 text-center sm:px-6">
-        <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_50%_38%,rgba(198,161,91,0.13),transparent_58%),linear-gradient(180deg,#08090B_0%,#0d0e11_55%,#17191D_100%)]" />
-        <div aria-hidden className="absolute inset-0 -z-10 opacity-[0.35] [background-image:radial-gradient(rgba(244,244,242,0.06)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_50%_38%,rgba(198,161,91,0.13),transparent_58%),linear-gradient(180deg,#08090B_0%,#0d0e11_55%,#17191D_100%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.35] [background-image:radial-gradient(rgba(244,244,242,0.06)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
 
         {s?.positioning && (
           <p className="db-intro mb-8 flex items-center gap-3 text-xs font-medium tracking-[0.3em] text-gold uppercase sm:tracking-[0.35em]" style={{ "--intro-delay": "250ms" } as React.CSSProperties}>
@@ -96,8 +96,8 @@ export default async function HomePage() {
 
         <div className="relative grid place-items-center">
           {/* anéis finos ao redor (fora da marca) */}
-          <span aria-hidden className="db-intro-ring absolute size-[118%] rounded-full border border-gold/20" />
-          <span aria-hidden className="db-intro-ring absolute size-[140%] rounded-full border border-gold/[0.07]" />
+          <span aria-hidden className="db-intro-ring pointer-events-none absolute size-[118%] rounded-full border border-gold/20" />
+          <span aria-hidden className="db-intro-ring pointer-events-none absolute size-[140%] rounded-full border border-gold/[0.07]" />
           <Image
             src={site.logo || DEFAULT_LOGO}
             alt={`${s?.name ?? "DB Barbearia"} — logotipo`}
@@ -122,7 +122,7 @@ export default async function HomePage() {
         )}
 
         <div className="db-intro mt-9 flex w-full max-w-sm flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row" style={{ "--intro-delay": "700ms" } as React.CSSProperties}>
-          <Cta site={site} label="Agendar meu horário" />
+          <Cta label="Agendar meu horário" />
           {site.gallery.length > 0 ? (
             <Button asChild size="lg" variant="outline"><a href="#trabalhos">Conhecer nossos trabalhos <ArrowRight /></a></Button>
           ) : site.services.length > 0 ? (
@@ -130,12 +130,8 @@ export default async function HomePage() {
           ) : null}
         </div>
 
-        <a href={site.gallery.length ? "#trabalhos" : "#contato"} aria-label="Rolar para o conteúdo" className="db-intro absolute bottom-16 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.3em] text-muted-foreground uppercase transition-colors hover:text-gold sm:flex" style={{ "--intro-delay": "1100ms" } as React.CSSProperties}>
-          Role
-          <span className="db-scroll-cue block h-8 w-px bg-gradient-to-b from-gold to-transparent" />
-        </a>
         {/* transição para a próxima seção */}
-        <div aria-hidden className="gold-line absolute inset-x-0 bottom-0 h-px opacity-40" />
+        <div aria-hidden className="gold-line pointer-events-none absolute inset-x-0 bottom-0 h-px opacity-40" />
       </section>
 
       {/* Portfólio: 1ª foto da galeria em destaque, logo após a capa */}
@@ -148,7 +144,7 @@ export default async function HomePage() {
               <>
                 <p className="font-heading text-base leading-snug font-semibold sm:text-xl">Seu próximo corte pode estar aqui.</p>
                 <div className="mt-4 grid gap-2">
-                  <Cta site={site} size="default" label="Agendar" />
+                  <Cta size="default" label="Agendar" />
                   {site.instagram && <Button asChild variant="outline"><a href={site.instagram} target="_blank" rel="noopener"><InstagramIcon /> Instagram</a></Button>}
                 </div>
               </>
@@ -199,7 +195,7 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
-          <div className="mt-10"><Cta site={site} size="default" /></div>
+          <div className="mt-10"><Cta size="default" /></div>
         </Section>
       )}
 
@@ -222,20 +218,8 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {/* Depoimentos (somente autorizados e publicados) */}
-      {site.testimonials.length > 0 && (
-        <Section eyebrow="Depoimentos" title="Quem já passou por aqui" className="bg-surface">
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {site.testimonials.map((t, i) => (
-              <li key={t.id} data-reveal style={{ "--reveal-delay": `${(i % 3) * 100}ms` } as React.CSSProperties} className="rounded-xl border border-border bg-card p-6 transition-colors duration-300 hover:border-gold/30">
-                <Quote className="mb-3 size-5 text-gold" />
-                <p className="text-pretty text-muted-foreground">{t.content}</p>
-                <p className="mt-4 font-heading font-semibold">{t.author_name}</p>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
+      {/* Conheça o proprietário: aparece somente depois de publicado no painel (Site e conteúdo > Sobre o proprietário) */}
+      {site.owner && <OwnerSection data={site.owner} />}
 
       {/* Contato, horários e mapa */}
       <Section id="contato" eyebrow="Visite-nos" title="Onde estamos">
@@ -261,8 +245,8 @@ export default async function HomePage() {
               </div>
             )}
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Cta site={site} size="default" />
-              {site.bookingActive && site.whatsapp && <Button asChild variant="outline"><a href={site.whatsapp} target="_blank" rel="noopener"><MessageCircle /> WhatsApp</a></Button>}
+              <Cta size="default" />
+              {site.whatsapp && <Button asChild variant="outline"><a href={site.whatsapp} target="_blank" rel="noopener"><MessageCircle /> WhatsApp</a></Button>}
             </div>
           </div>
           {site.address && (

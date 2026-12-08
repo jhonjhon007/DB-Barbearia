@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ExternalLink, Image as ImageIcon, MessageSquareQuote, Pencil, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react"
+import { ExternalLink, Image as ImageIcon, Pencil, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -12,7 +12,7 @@ import { ImageUpload } from "@/components/admin/image-upload"
 import { formatPhone } from "@/lib/format"
 import { publicMediaUrl } from "@/lib/supabase/env"
 import type { Tables } from "@/lib/database.types"
-import { deleteRow, saveGalleryImage, saveHighlight, saveSiteSettings, saveTestimonial } from "./actions"
+import { deleteRow, saveGalleryImage, saveHighlight, saveSiteSettings } from "./actions"
 
 const PreviewContext = React.createContext<() => void>(() => {})
 
@@ -42,7 +42,7 @@ export function SitePreviewProvider({ children }: { children: React.ReactNode })
   )
 }
 
-function useReloadPreview() {
+export function useReloadPreview() {
   return React.useContext(PreviewContext)
 }
 
@@ -242,53 +242,3 @@ export function GalleryPanel({ items }: { items: Tables<"gallery_images">[] }) {
   )
 }
 
-export function TestimonialsPanel({ items }: { items: Tables<"testimonials">[] }) {
-  const reload = useReloadPreview()
-  const fields = (t?: Tables<"testimonials">) =>
-    function F(s: { fieldErrors?: Record<string, string> }) {
-      return (
-        <>
-          {t && <input type="hidden" name="id" value={t.id} />}
-          <Field label="Nome do cliente" name="author_name" error={s.fieldErrors?.author_name} required>
-            <Input id="author_name" name="author_name" defaultValue={t?.author_name} maxLength={80} required />
-          </Field>
-          <Field label="Depoimento (texto real do cliente)" name="content" error={s.fieldErrors?.content} required>
-            <Textarea id="content" name="content" defaultValue={t?.content} maxLength={600} required />
-          </Field>
-          <Field label="Ordem" name="sort_order">
-            <Input id="sort_order" name="sort_order" type="number" min={0} max={999} defaultValue={t?.sort_order ?? 0} />
-          </Field>
-          <Check name="authorized" defaultChecked={t?.authorized} label="O cliente autorizou a publicação" />
-          <Check name="published" defaultChecked={t?.published} label="Publicar no site" />
-          {s.fieldErrors?.published && <p className="text-xs text-destructive">{s.fieldErrors.published}</p>}
-        </>
-      )
-    }
-  return (
-    <Panel
-      title="Depoimentos"
-      description="Somente depoimentos reais e autorizados aparecem no site."
-      actions={<FormDialog trigger={<Button size="sm" variant="outline"><Plus /> Adicionar</Button>} title="Novo depoimento" action={saveTestimonial} onSuccess={reload}>{fields()}</FormDialog>}
-    >
-      {items.length === 0 ? (
-        <EmptyState icon={MessageSquareQuote} title="Nenhum depoimento" description="A seção fica oculta no site enquanto não houver depoimentos publicados." className="py-8" />
-      ) : (
-        <ul className="grid gap-2">
-          {items.map((t) => (
-            <li key={t.id} className="flex items-start gap-3 rounded-lg border border-border px-3 py-2">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-medium">{t.author_name}</p>
-                  {t.published ? <Pill tone="success">Publicado</Pill> : t.authorized ? <Pill>Autorizado</Pill> : <Pill tone="warning">Sem autorização</Pill>}
-                </div>
-                <p className="line-clamp-2 text-xs text-muted-foreground">“{t.content}”</p>
-              </div>
-              <FormDialog trigger={<Button variant="ghost" size="icon-sm" aria-label="Editar"><Pencil /></Button>} title="Editar depoimento" action={saveTestimonial} onSuccess={reload}>{fields(t)}</FormDialog>
-              <Del id={t.id} table="testimonials" title="Remover depoimento?" />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  )
-}

@@ -138,17 +138,12 @@
   20%, 60% { transform: translateX(-4px); }
   40%, 80% { transform: translateX(4px); }
 }
-@keyframes db-scroll-cue {
-  0%, 100% { transform: translateY(0); opacity: 0.5; }
-  50% { transform: translateY(6px); opacity: 1; }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   /* Entrada da capa: o conteúdo já vem no HTML; só a opacidade/posição animam (sem tela de carregamento). */
   .db-intro { animation: db-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--intro-delay, 0ms); }
   .db-intro-logo { animation: db-logo-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .db-intro-ring { animation: db-ring-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: 150ms; }
-  .db-scroll-cue { animation: db-scroll-cue 2.2s ease-in-out infinite; }
 
   /* Agendamento e painel */
   .db-step { animation: db-step-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
