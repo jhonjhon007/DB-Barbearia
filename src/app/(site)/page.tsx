@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: `${s?.name ?? "DB Barbearia"} — ${s?.city ?? "Santos"}/${s?.state ?? "SP"}` },
     description,
     alternates: { canonical: "/" },
-    openGraph: { type: "website", locale: "pt_BR", siteName: s?.name ?? "DB Barbearia", title: s?.name ?? "DB Barbearia", description, url: SITE_URL, images: s?.hero_image_path ? [publicMediaUrl(s.hero_image_path)!] : undefined },
+    openGraph: { type: "website", locale: "pt_BR", siteName: s?.name ?? "DB Barbearia", title: s?.name ?? "DB Barbearia", description, url: SITE_URL, images: s?.hero_image_path ? [publicMediaUrl(s.hero_image_path)!] : ["/opengraph-image.png"] },
   }
 }
 
