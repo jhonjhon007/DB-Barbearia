@@ -179,7 +179,7 @@
   .site-shell [data-slot="button"]:active { transform: translateY(0) scale(0.98); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .site-shell [data-slot="button"]:hover { transform: translateY(-2px); }
+  .site-shell [data-slot="button"]:hover:not(:active) { transform: translateY(-2px); }
   .site-shell [data-slot="button"][data-variant="default"]:hover { box-shadow: 0 12px 30px -12px rgb(198 161 91 / 0.65); }
   .site-shell [data-slot="button"][data-variant="outline"]:hover { border-color: rgb(198 161 91 / 0.5); }
 }

@@ -4,7 +4,7 @@ const { chromium } = require('playwright')
 const BASE = process.env.BASE || 'http://localhost:3000'
 const OUT = require('path').join(__dirname, '.out') + '/'
 let n = 0; const ok = (m) => console.log(`✔ ${++n}. ${m}`)
-const anim = (p, sel) => p.$eval(sel, (e) => { const c = getComputedStyle(e); return { name: c.animationName, dur: c.animationDuration, tr: c.transitionDuration } })
+const anim = (p, sel) => p.$eval(sel, (e) => { const c = getComputedStyle(e); return { name: c.animationName, dur: c.animationDuration, tr: c.transitionDuration, tf: c.transform } })
 async function run(reduced) {
   const b = await chromium.launch()
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: reduced ? 'reduce' : 'no-preference' })
@@ -15,6 +15,9 @@ async function run(reduced) {
   res.texts = await p.$$eval('main section .db-intro', (els) => els.map((e) => getComputedStyle(e).animationDelay))
   res.reveal = await p.evaluate(() => ({ on: 'revealOn' in document.documentElement.dataset, hiddenBelow: [...document.querySelectorAll('[data-reveal]:not([data-shown])')].length }))
   res.btn = await anim(p, 'main section [data-slot=button]')
+  { const bb = await p.locator('main section [data-slot=button]').first().boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(250)
+    res.hoverTf = (await anim(p, 'main section [data-slot=button]')).tf; await p.mouse.down(); await p.waitForTimeout(250)
+    res.pressTf = (await anim(p, 'main section [data-slot=button]')).tf; await p.mouse.up(); await p.mouse.move(2, 2) }
   await p.goto(BASE + '/agendar', { waitUntil: 'networkidle' })
   res.step0 = await anim(p, '.db-step')
   await p.locator('.db-step button').first().click(); await p.waitForTimeout(100)
@@ -54,6 +57,7 @@ async function run(reduced) {
   if (new Set(r.texts).size < 3) throw new Error('textos sem sequência'); ok(`Capa: textos em sequência (atrasos ${r.texts.join(', ')})`)
   if (!r.reveal.on || r.reveal.hiddenBelow < 1) throw new Error('revelação ao rolar inativa'); ok(`Rolagem: revelação ativa (${r.reveal.hiddenBelow} blocos aguardando abaixo da dobra)`)
   if (r.btn.tr === '0s') throw new Error('botão sem transição'); ok(`Botões: transição de hover/toque (${r.btn.tr})`)
+  if (!/^matrix\(0\.98/.test(r.pressTf) || r.pressTf === r.hoverTf) throw new Error('clique sem compressão: ' + r.hoverTf + ' → ' + r.pressTf); ok(`Botões: compressão ao clicar com o mouse (${r.hoverTf} → ${r.pressTf})`)
   if (!has(r.step0) || !has(r.step1)) throw new Error('etapas sem transição'); ok(`Agendamento: transição entre etapas (${r.step1.name} ${r.step1.dur})`)
   if (!has(r.authLogo) || !has(r.authCard)) throw new Error('login sem entrada'); ok(`Login do painel: logotipo e cartão entram (${r.authLogo.name}, ${r.authCard.name})`)
   if (!has(r.page)) throw new Error('página do painel sem transição'); ok(`Painel: transição ao trocar de página (${r.page.name} ${r.page.dur})`)
